@@ -12,6 +12,12 @@ export interface Deps {
   report: (count: number, off: boolean) => void;
 }
 
+/**
+ * True when the page asks Swapsies to stay off with `<meta name="swapsies" content="off">`, as the
+ * landing page does for its own demo. Unlike the skip list, the toolbar switch can't override it.
+ */
+export const pageOptsOut = (doc: Document): boolean => doc.querySelector('meta[name="swapsies" i]')?.getAttribute("content")?.trim().toLowerCase() === "off";
+
 /** Counts reach the badge at most this often, so a page converting in many batches sends few messages. */
 export const REPORT_MS = 250;
 
