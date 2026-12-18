@@ -114,6 +114,23 @@ describe("units", () => {
     ]);
   });
 
+  it("reads common speed spellings and keeps a trailing \"+\" or a leading qualifier", async () => {
+    expect(await run("50+ MPH High Speed Electric Unicycle Group Ride - Gmob 2024")).toEqual([["50+ MPH", "80.5+ km/h"]]);
+    expect(await run("30 MPH, 30mph, 30 mi/h, 20 knots, 10 m/s, 40-60+ mph, 100+ miles")).toEqual([
+      ["30 MPH", "48.3 km/h"],
+      ["30mph", "48.3 km/h"],
+      ["30 mi/h", "48.3 km/h"],
+      ["20 knots", "37 km/h"],
+      ["10 m/s", "36 km/h"],
+      ["40-60+ mph", "64.4–96.6+ km/h"],
+      ["100+ miles", "161+ km"],
+    ]);
+    // The qualifier stays in the page text, in front of the converted value.
+    expect(await run("~50 mph, <50 mph, >50 mph, up to 50 mph")).toEqual(Array(4).fill(["50 mph", "80.5 km/h"]));
+    // A "+" that belongs to a sum, a sign or a spaced operator is not a lower bound.
+    expect(await run("2+2 mph, +50 mph, 50 + mph, 50++ mph")).toEqual([]);
+  });
+
   it("skips values already in the target's system unless they move to the target unit", async () => {
     expect(await run("500 m at 20 °C weighing 5 kg, 330 mL")).toEqual([]);
     expect(await run("a 5000 m race, 1500 mL")).toEqual([
@@ -139,6 +156,14 @@ describe("units to imperial targets", () => {
       ["500 m", "0.31 mi"],
       ["5 m", "16.4 ft"],
       ["178 cm", "5 ft 10 in"],
+    ]);
+    expect(await run("80+ km/h, 80 KM/H, 80 kph, 100+ KPH, 80kmh, 10 m/s", { units })).toEqual([
+      ["80+ km/h", "49.7+ mph"],
+      ["80 KM/H", "49.7 mph"],
+      ["80 kph", "49.7 mph"],
+      ["100+ KPH", "62.1+ mph"],
+      ["80kmh", "49.7 mph"],
+      ["10 m/s", "22.4 mph"],
     ]);
     expect(await run("500 g, 5 kg, 2 L, 330 mL", { units })).toEqual([
       ["500 g", "1.1 lb"],
