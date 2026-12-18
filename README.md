@@ -17,8 +17,9 @@ Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked"
 | Path | What it holds |
 |---|---|
 | `src/shared/` | The settings shape, defaults, storage helpers, and the `Conversion` type every part uses |
-| `src/engine/` | `findConversions(text, settings, now)`: finds and converts times and units in plain text |
-| `src/content/` | Page scanning and the Flip display with its six animations |
+| `src/engine/` | Finds and converts times and units in plain text. Uses Effect; runs only in the background worker |
+| `src/background/` | Service worker that answers the page script's conversion requests with the engine |
+| `src/content/` | Page scanning and the Flip display with its six animations. Plain TypeScript, no Effect, since it runs on every page |
 | `src/options/` | The settings page |
 | `src/popup/` | The toolbar menu with the per-site on/off switch |
 | `static/` | Manifest, icons, and the product name in `_locales/en/messages.json` |

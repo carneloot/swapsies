@@ -6,13 +6,16 @@ export type Kind = "time" | "distance" | "speed" | "temperature" | "weight" | "v
 
 export type UnitKind = Exclude<Kind, "time">;
 
-/** Target unit per kind of measurement. "off" disables that kind. */
+/**
+ * Target unit per kind of measurement. "off" disables that kind. Values in the other system
+ * convert to the target, in either direction: with "mi", kilometres become miles.
+ */
 export interface UnitTargets {
-  distance: "off" | "km" | "m";
-  speed: "off" | "km/h" | "m/s";
-  temperature: "off" | "°C";
-  weight: "off" | "kg";
-  volume: "off" | "L" | "mL";
+  distance: "off" | "km" | "m" | "mi" | "ft";
+  speed: "off" | "km/h" | "m/s" | "mph";
+  temperature: "off" | "°C" | "°F";
+  weight: "off" | "kg" | "lb";
+  volume: "off" | "L" | "mL" | "gal" | "fl oz";
 }
 
 export type Style = "flip" | "brackets" | "sticker";

@@ -12,6 +12,7 @@ for (const file of ["content/content.css", "options/options.html", "options/opti
 
 const options = {
   entryPoints: {
+    "background/background": "src/background/index.ts",
     "content/content": "src/content/index.ts",
     "options/options": "src/options/options.ts",
     "popup/popup": "src/popup/popup.ts",

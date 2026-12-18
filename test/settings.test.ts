@@ -9,7 +9,7 @@ describe("SettingsSchema", () => {
   it("accepts the defaults and rejects values the UI cannot show", () => {
     expect(isValid(DEFAULT_SETTINGS)).toBe(true);
     expect(isValid({ ...DEFAULT_SETTINGS, animation: "spin" })).toBe(false);
-    expect(isValid({ ...DEFAULT_SETTINGS, units: { ...DEFAULT_SETTINGS.units, speed: "mph" } })).toBe(false);
+    expect(isValid({ ...DEFAULT_SETTINGS, units: { ...DEFAULT_SETTINGS.units, speed: "knots" } })).toBe(false);
     expect(isValid({ ...DEFAULT_SETTINGS, timeZones: ["UTC", "UTC", "UTC", "UTC", "UTC", "UTC"] })).toBe(false);
   });
 });
