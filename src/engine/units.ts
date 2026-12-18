@@ -91,7 +91,8 @@ const UNITS_RE = new RegExp(
     String.raw`(?<cft>\d{1,2})\s?(?:['′]|ft|feet|foot)\s?(?<cin>\d{1,2}(?:\.\d+)?)\s?(?:["″]|''|in(?:ch(?:es)?)?\.?)(?![\p{L}\p{N}])` +
     // 7 lb 4 oz, 7 pounds and 4 ounces
     String.raw`|(?<clb>\d{1,4})\s?(?:lbs?|pounds?),?\s(?:and\s)?(?<coz>\d{1,2}(?:\.\d+)?)\s?(?:oz|ounces?)(?![\p{L}\p{N}])` +
-    String.raw`|(?<s1>[-−])?(?<v1>${VALUE})(?:\s*(?:-|–|—|to)\s*(?<s2>[-−])?(?<v2>${VALUE}))?(?<sep>[\s -]?)(?:` +
+    // A trailing "+" marks a lower bound ("50+ mph") and carries over to the result.
+    String.raw`|(?<s1>[-−])?(?<v1>${VALUE})(?:\s*(?:-|–|—|to)\s*(?<s2>[-−])?(?<v2>${VALUE}))?(?<plus>\+)?(?<sep>[\s -]?)(?:` +
     UNITS.map((u, i) => `(?<u${i}>${u.pattern})`).join("|") +
     ")" +
     AFTER +
@@ -156,26 +157,29 @@ function scale(kind: Exclude<UnitKind, "temperature">, target: string, base: num
 
 const METRIC_TARGETS = new Set(["km", "m", "km/h", "m/s", "°C", "kg", "L", "mL"]);
 
-/** Display text for `values` (in the base unit, or degrees of the source scale), or null to skip. */
-function convert(unit: Unit, target: string, values: number[], decimals: boolean): string | null {
+/**
+ * Display text for `values` (in the base unit, or degrees of the source scale), or null to skip.
+ * `suffix` follows the numbers, as in "80.5+ km/h".
+ */
+function convert(unit: Unit, target: string, values: number[], decimals: boolean, suffix: string): string | null {
   const targetSystem: System = METRIC_TARGETS.has(target) ? "metric" : "imperial";
   if (unit.kind === "temperature") {
     if (unit.symbol === target) return null;
     const out = values.map((t) => (target === "°C" ? ((t - 32) * 5) / 9 : (t * 9) / 5 + 32));
     const fmt = numberFormats[decimals ? 1 : 0]!;
     // Avoid "-0 °C" for values just below zero.
-    return `${out.map((v) => fmt.format(v).replace(/^-0$/, "0")).join("–")} ${target}`;
+    return `${out.map((v) => fmt.format(v).replace(/^-0$/, "0")).join("–")}${suffix} ${target}`;
   }
   const [display, size] = scale(unit.kind, target, Math.max(...values.map(Math.abs)));
   // Within one system, only move to the target unit itself: 5,000 m → 5 km, but 500 m stays.
   if (unit.system === targetSystem && (display !== target || unit.symbol === target)) return null;
-  if (display === "ft" && values.length === 1 && values[0]! > 0 && values[0]! < 10 * FOOT) {
+  if (display === "ft" && !suffix && values.length === 1 && values[0]! > 0 && values[0]! < 10 * FOOT) {
     // Heights and short lengths read better as feet and inches: 5 ft 10 in.
     const inches = Math.round(values[0]! / 0.0254);
     const ft = Math.floor(inches / 12);
     return inches % 12 === 0 ? `${ft} ft` : `${ft} ft ${inches % 12} in`;
   }
-  return `${values.map((v) => formatNumber(v / size)).join("–")} ${display}`;
+  return `${values.map((v) => formatNumber(v / size)).join("–")}${suffix} ${display}`;
 }
 
 const FEET_UNIT = UNITS.find((u) => u.symbol === "ft")!;
@@ -208,7 +212,7 @@ export function findUnits(text: string, targets: UnitTargets, out: Conversion[])
     }
     const target = targets[unit.kind];
     if (target === "off" || values.some((v) => !Number.isFinite(v))) continue;
-    const converted = convert(unit, target, values, decimals);
+    const converted = convert(unit, target, values, decimals, g.plus ?? "");
     if (converted === null) continue;
     out.push({
       start: m.index,
