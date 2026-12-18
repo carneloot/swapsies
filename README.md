@@ -126,7 +126,7 @@ Pushes to `main` that change the page deploy it through the [Deploy site](.githu
 - Item: `swapsies`
 - Fields: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
 
-The Cloudflare token needs Workers Scripts edit access on the account, plus Workers Routes and DNS edit access on the `carneloot.com` zone. To deploy from your machine instead, run `npx alchemy profile edit --add Cloudflare` once in `site/` to sign in.
+The Cloudflare token needs Workers Scripts and Secrets Store edit access on the account, plus Workers Routes and DNS edit access on the `carneloot.com` zone. Alchemy keeps its state in a `swapsies-state` Worker in the same account, with its credentials in the Secrets Store, and creates it on the first deploy. To deploy from your machine instead, run `npx alchemy profile edit --add Cloudflare` once in `site/` to sign in.
 
 ## Releases
 

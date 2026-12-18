@@ -10,7 +10,9 @@ export default Alchemy.Stack(
   {
     providers: Cloudflare.providers(),
     // Remote state in the Cloudflare account, so a deploy from any machine or CI sees what is live.
-    state: Cloudflare.state(),
+    // Its own store instead of the account-wide default, so other projects' Alchemy versions can't
+    // upgrade it out from under this one. CI creates it on the first deploy, as it passes --yes.
+    state: Cloudflare.state({ workerName: "swapsies-state" }),
   },
   Effect.gen(function* () {
     const site = yield* Cloudflare.Website.StaticSite(
