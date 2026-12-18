@@ -12,6 +12,8 @@ npm run watch   # rebuild on change
 
 Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked". Swapsies needs Chrome 125 or later.
 
+To skip building, download the `swapsies-<version>` artifact from the latest [Build](../../actions/workflows/build.yml) run on main and unzip it. The same zip uploads to the Chrome Web Store as is.
+
 For a page to try the content script without installing it, run `node src/content/test-page/build.mjs` after `npm run build` and open `dist/test-page/index.html`. It accepts `?rows=N`, `?style=` and `?animation=`.
 
 ## Layout
