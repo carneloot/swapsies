@@ -3,9 +3,12 @@ import type { Settings } from "./types";
 export const STORAGE_KEY = "settings";
 export const MAX_TIME_ZONES = 5;
 
+const browserTime = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions();
+
+/** Starts from the browser's own time zone and clock style; the user adds more zones in settings. */
 export const DEFAULT_SETTINGS: Settings = {
-  timeZones: ["Europe/Amsterdam", "Asia/Tokyo"],
-  use12Hour: false,
+  timeZones: [browserTime.timeZone],
+  use12Hour: browserTime.hourCycle === "h12" || browserTime.hourCycle === "h11",
   units: {
     distance: "km",
     speed: "km/h",
