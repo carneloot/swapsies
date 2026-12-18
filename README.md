@@ -118,7 +118,15 @@ npm run build              # prerendered site in site/dist
 npm run deploy             # build and deploy to Cloudflare
 ```
 
-[Alchemy](https://alchemy.run) deploys `site/dist` as an assets-only Cloudflare Worker on the custom domain, as declared in [`site/alchemy.run.ts`](site/alchemy.run.ts). Deploying needs a Cloudflare account that holds the `carneloot.com` zone: run `npx alchemy profile edit --add Cloudflare` once to sign in, or set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The extension's build and the Build workflow don't touch `site/`.
+[Alchemy](https://alchemy.run) deploys `site/dist` as an assets-only Cloudflare Worker on the custom domain, as declared in [`site/alchemy.run.ts`](site/alchemy.run.ts). The extension's build and the Build workflow don't touch `site/`.
+
+Pushes to `main` that change the page deploy it through the [Deploy site](.github/workflows/deploy-site.yml) workflow, which you can also run by hand. The `production` environment needs the `OP_SERVICE_ACCOUNT_TOKEN` secret for a 1Password service account with access to:
+
+- Vault: `Secrets`
+- Item: `swapsies`
+- Fields: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+
+The Cloudflare token needs Workers Scripts edit access on the account, plus Workers Routes and DNS edit access on the `carneloot.com` zone. To deploy from your machine instead, run `npx alchemy profile edit --add Cloudflare` once in `site/` to sign in.
 
 ## Releases
 
