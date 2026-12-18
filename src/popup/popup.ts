@@ -12,7 +12,8 @@ import { Browser, SettingsStore } from "../options/store";
 import { setSiteEnabled, skippedBy } from "./site-toggle";
 
 const PopupMessage = UiSchema.TaggedEnum({
-  LoadedTab: { host: Schema.NullOr(Schema.String), settings: SettingsSchema },
+  LoadedTab: { tabId: Schema.NullOr(Schema.Number), host: Schema.NullOr(Schema.String), settings: SettingsSchema },
+  CountedSwaps: { count: Schema.Number },
   ChangedSettings: { settings: SettingsSchema },
   ToggledSite: { checked: Schema.Boolean },
   ClickedSettings: {},
@@ -35,8 +36,11 @@ class LoadTab extends Command.Service<LoadTab>()("swapsies/LoadTab", { success: 
       const browser = yield* Browser;
       const store = yield* SettingsStore;
       return () =>
-        Effect.all([browser.activeTabUrl, store.load]).pipe(
-          Effect.map(([url, settings]) => PopupMessage.LoadedTab({ host: hostOf(url), settings })),
+        Effect.all([browser.activeTab, store.load]).pipe(
+          Effect.map(([tab, settings]) => {
+            const host = hostOf(tab.url);
+            return PopupMessage.LoadedTab({ tabId: host ? (tab.id ?? null) : null, host, settings });
+          }),
         );
     }),
   );
@@ -78,19 +82,31 @@ const settingsChanges = Stream.unwrap(
   }),
 );
 
+const swapCounts = (tabId: number) =>
+  Stream.unwrap(
+    Effect.gen(function* () {
+      const browser = yield* Browser;
+      return browser.swapCounts(tabId).pipe(Stream.map((count) => PopupMessage.CountedSwaps({ count })));
+    }),
+  );
+
 const Popup = Html.component({
   name: "Popup",
   model: Schema.Struct({
     loaded: Schema.Boolean,
+    tabId: Schema.NullOr(Schema.Number),
     host: Schema.NullOr(Schema.String),
+    /** Values converted on the tab's page now. */
+    count: Schema.Number,
     skipSites: Schema.Array(Schema.String),
     error: Schema.String,
   }),
   message: PopupMessage,
 }).make({
-  init: ($) => $.set({ loaded: false, host: null, skipSites: [], error: "" }).run(LoadTab.make()),
+  init: ($) => $.set({ loaded: false, tabId: null, host: null, count: 0, skipSites: [], error: "" }).run(LoadTab.make()),
   update: {
-    LoadedTab: ($, { host, settings }) => $.evolve({ loaded: true, host, skipSites: settings.skipSites }),
+    LoadedTab: ($, { tabId, host, settings }) => $.evolve({ loaded: true, tabId, host, skipSites: settings.skipSites }),
+    CountedSwaps: ($, { count }) => $.evolve({ count }),
     ChangedSettings: ($, { settings }) => $.evolve({ skipSites: settings.skipSites }),
     ToggledSite: ($, { checked }) => {
       const host = $.model.host;
@@ -101,12 +117,17 @@ const Popup = Html.component({
     ClickedSettings: ($) => $.set($.model).run(OpenSettings.make()),
     FailedSaveSettings: ($, { reason }) => $.evolve({ error: `Couldn't save: ${reason}` }),
   },
-  subscriptions: () => [Subscription.make("settings", settingsChanges)],
+  subscriptions: ({ model }) => [
+    Subscription.make("settings", settingsChanges),
+    model.tabId !== null && Subscription.make("swaps", model.tabId, swapCounts),
+  ],
   view: (h, model) => {
     const appName = chrome.i18n.getMessage("appName");
     const by = model.host ? skippedBy(model.host, model.skipSites) : undefined;
     const note = !by
-      ? "Swapping times and units on this site."
+      ? model.count > 0
+        ? `Swapped ${model.count} ${model.count === 1 ? "value" : "values"} on this page.`
+        : "Swapping times and units on this site."
       : normalizeHost(by) === model.host
         ? "Off on this site."
         : `Off because ${normalizeHost(by)} is skipped. Turning it on removes that.`;

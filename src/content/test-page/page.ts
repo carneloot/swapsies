@@ -86,4 +86,5 @@ runSwapsies({
   // Stands in for the worker round trip, which is about 1 ms per batch in Chrome.
   find: (texts) => new Promise((done) => setTimeout(() => done(texts.map((t) => findConversions(t, settings))), 1)),
   isSiteSkipped,
+  report: () => {},
 }).then((r) => (scanner = r.scanner));

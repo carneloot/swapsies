@@ -24,9 +24,9 @@ For a page to try the content script without installing it, run `node src/conten
 |---|---|
 | `src/shared/` | The settings shape, defaults, storage helpers, and the `Conversion` type every part uses |
 | `src/engine/` | Finds and converts times and units in plain text. Uses Effect; runs only in the background worker |
-| `src/background/` | Service worker that answers the page script's conversion requests with the engine |
+| `src/background/` | Service worker that answers the page script's conversion requests with the engine and shows each tab's count of converted values on the toolbar badge |
 | `src/content/` | Page scanning and the Flip display with its six animations. Plain TypeScript, no Effect, since it runs on every page |
 | `src/options/` | The settings page |
-| `src/popup/` | The toolbar menu with the per-site on/off switch |
+| `src/popup/` | The toolbar menu with the per-site on/off switch and the page's count of converted values |
 | `static/` | Manifest, icons, and the product name in `_locales/en/messages.json` |
 | `assets/` | Icon sources: `icon.svg` for the 32, 48 and 128 px PNGs, and the heavier `icon-16.svg` for 16 px |

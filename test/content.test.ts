@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS, isSiteSkipped } from "../src/shared/settings";
 import type { Conversion, Settings } from "../src/shared/types";
-import { runSwapsies } from "../src/content/run";
+import { REPORT_MS, runSwapsies } from "../src/content/run";
+import { badgeText } from "../src/shared/messages";
 import type { Scanner } from "../src/content/scanner";
 
 // Stand-in engine: "N mi" becomes kilometres, "H:00 PT" becomes two zones.
@@ -31,6 +32,7 @@ function shown(el: Element): string {
 
 let push: (s: Settings) => void;
 let find: ReturnType<typeof vi.fn>;
+let report: ReturnType<typeof vi.fn>;
 /** Holds worker replies until released, to test changes that land while a batch is in flight. */
 let hold: Promise<void> | null = null;
 let scanner: () => Scanner | null;
@@ -41,6 +43,7 @@ async function start(html: string, initial = settings()) {
     await hold;
     return texts.map(fakeFind);
   });
+  report = vi.fn();
   ({ scanner } = await runSwapsies({
     root: document.body,
     hostname: "news.example.com",
@@ -51,6 +54,7 @@ async function start(html: string, initial = settings()) {
     },
     find,
     isSiteSkipped,
+    report,
   }));
   await settle();
 }
@@ -159,5 +163,37 @@ describe("content script", () => {
     await settle();
     expect(shown(p)).toBe("Now 80 km left.");
     expect(p.querySelectorAll(".swapsies")).toHaveLength(1);
+  });
+
+  it("reports the converted count for the badge once per burst, and only when it changes", async () => {
+    const reported = async () => {
+      await new Promise((r) => setTimeout(r, REPORT_MS + 50));
+      return report.mock.calls.map((c) => c[0]);
+    };
+    // 200 nodes go out in three batches, but the badge hears only the total.
+    await start(Array.from({ length: 200 }, (_, i) => `<p>${i} mi</p>`).join("") + "<p id=p>Only 5 mi left.</p>");
+    expect(await reported()).toEqual([201]);
+
+    document.getElementById("p")!.remove();
+    expect(await reported()).toEqual([201, 200]);
+
+    // Restyling converts the same values again: nothing new to report.
+    push(settings({ style: "brackets" }));
+    expect(await reported()).toEqual([201, 200]);
+
+    push(settings({ skipSites: ["example.com"] }));
+    expect(await reported()).toEqual([201, 200, 0]);
+  });
+
+  it("sends nothing for a page with nothing to convert", async () => {
+    await start("<p>No numbers here.</p>");
+    await new Promise((r) => setTimeout(r, REPORT_MS + 50));
+    expect(report).not.toHaveBeenCalled();
+  });
+});
+
+describe("badge text", () => {
+  it("hides zero and abbreviates counts that would not fit in four characters", () => {
+    expect([0, 1, 999, 1000, 1999, 12345].map(badgeText)).toEqual(["", "1", "999", "1k+", "1k+", "12k+"]);
   });
 });
