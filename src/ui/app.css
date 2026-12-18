@@ -1,0 +1,38 @@
+/* The settings page and toolbar menu stylesheet: fff's Tailwind theme, which scans src/, with the Swapsies accent.
+   The page script keeps plain CSS (src/content/content.css): it loads on every page and takes no styling library. */
+@import "../fluid/tailwind.css";
+
+:root {
+  --fluid-accent: light-dark(#e0662b, #f08a50);
+}
+
+@layer components {
+  /* The settings page's sample sentence, approximating what the page script draws (src/content/content.css). */
+  .preview-text { margin: 0; font: 15px/1.8 Georgia, "Times New Roman", serif; text-wrap: pretty; }
+  .in { display: inline-block; white-space: nowrap; }
+  .clip { clip-path: inset(0 -2px); }
+  .a-br { display: inline-block; color: var(--muted-foreground); font-size: 0.86em; }
+  .a-st {
+    display: inline-block;
+    font: 500 12px/18px var(--font-sans);
+    background: color-mix(in oklab, var(--fluid-accent) 16%, var(--background));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--fluid-accent) 35%, transparent);
+    border-radius: 9px;
+    padding: 0 7px;
+    margin: 0 2px 0 4px;
+    white-space: nowrap;
+  }
+  .a-fl {
+    display: inline-block;
+    border-bottom: 1px dotted var(--fluid-accent);
+    line-height: 1.3;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    border-radius: 2px;
+    outline: none;
+  }
+  .a-fl:focus-visible { outline: 2px solid var(--fluid-accent); outline-offset: 1px; }
+  .row-added { animation: soft 180ms ease-out both; }
+  @keyframes soft { from { opacity: 0; transform: translateY(2px); } }
+  @media (prefers-reduced-motion: reduce) { .row-added { animation: none; } }
+}

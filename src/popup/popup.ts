@@ -5,11 +5,12 @@ import * as Subscription from "effect/ui/Subscription";
 import * as UiSchema from "effect/ui/UiSchema";
 import * as BrowserHost from "effect/ui/html/BrowserHost";
 import * as Html from "effect/ui/html/Html";
-import { Switch } from "effect/ui/kit/Switch";
 import { SettingsSchema } from "../shared/schema";
 import { normalizeHost } from "../shared/settings";
 import { Browser, SettingsStore } from "../options/store";
 import { setSiteEnabled, skippedBy } from "./site-toggle";
+import { Button } from "../fluid/components/button";
+import { Switch } from "../fluid/components/switch";
 
 const PopupMessage = UiSchema.TaggedEnum({
   LoadedTab: { tabId: Schema.NullOr(Schema.Number), host: Schema.NullOr(Schema.String), settings: SettingsSchema },
@@ -131,26 +132,29 @@ const Popup = Html.component({
       : normalizeHost(by) === model.host
         ? "Off on this site."
         : `Off because ${normalizeHost(by)} is skipped. Turning it on removes that.`;
-    return h.main(
-      h.header.class("top").children(h.img.attrs({ src: "../icons/32.png", alt: "", width: "16", height: "16" }), h.span(appName)),
-      !model.loaded
-        ? h.div.class("site").children(h.p.class("note").children(" "))
-        : model.host
-          ? h.div.class("site").children(
-              Switch(h, {
-                props: { checked: !by },
-                onToggle: ({ checked }) => PopupMessage.ToggledSite({ checked }),
-                view: (parts) =>
-                  h.label.class("row").children(
-                    h.span.class("host").children(model.host ?? ""),
-                    parts.root(h.button.class("switch").attr("aria-label", `${appName} on ${model.host}`)).children(parts.thumb(h.span.class("thumb"))),
-                  ),
-              }),
-              h.p.class("note").attr("aria-live", "polite").children(note),
-              model.error && h.p.class("note err").attr("role", "alert").children(model.error),
-            )
-          : h.p.class("note").children(`${appName} only works on web pages.`),
-      h.button.class("link").attr("type", "button").on("click", PopupMessage.ClickedSettings()).children("Settings"),
+    const noteClass = "m-0 text-xs text-muted-foreground";
+    return h.main.class("grid w-[260px] gap-2 px-3 pt-2.5 pb-2 text-[13px]").children(
+      h.header.class("flex items-center gap-1.5 font-semibold").children(h.img.attrs({ src: "../icons/32.png", alt: "", width: "16", height: "16" }), h.span(appName)),
+      h.div.class("grid gap-1 border-y border-border py-2").children(
+        !model.loaded
+          ? h.p.class(noteClass).children("\u00a0")
+          : model.host
+            ? [
+                Switch(h, {
+                  id: "site",
+                  label: model.host,
+                  checked: !by,
+                  onToggle: (checked) => PopupMessage.ToggledSite({ checked }),
+                  className: "-mx-3 font-mono",
+                }),
+                h.p.class(noteClass).attr("aria-live", "polite").children(note),
+                model.error && h.p.class(`${noteClass} text-destructive`).attr("role", "alert").children(model.error),
+              ]
+            : h.p.class(noteClass).children(`${appName} only works on web pages.`),
+      ),
+      h.div.class("-mx-2").children(
+        Button(h, { variant: "ghost", size: "compact", onPress: PopupMessage.ClickedSettings(), children: "Settings" }),
+      ),
     );
   },
 }).pipe(

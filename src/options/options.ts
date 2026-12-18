@@ -13,6 +13,10 @@ import type { Settings, UnitKind } from "../shared/types";
 import { SUGGESTED_ZONES, parseSite, zoneName } from "./model";
 import { UNIT_SAMPLES, formatZoneTime, renderPreview, sampleOriginal, stepFlip } from "./preview";
 import { SettingsStore } from "./store";
+import { Button } from "../fluid/components/button";
+import { Checkbox } from "../fluid/components/checkbox";
+import { Input } from "../fluid/components/input";
+import { Select } from "../fluid/components/select";
 
 const STYLES = [
   ["brackets", "Brackets"],
@@ -280,6 +284,14 @@ const Options = Html.component({
     const { top, rest } = pickerZones(s.timeZones);
     const picked = [...top, ...rest].includes(model.pickedZone) ? model.pickedZone : (top[0] ?? rest[0] ?? "");
 
+    const hint = "m-0 text-xs text-muted-foreground";
+    const heading = "m-0 text-sm font-medium";
+    const section = "grid gap-2 border-t border-border pt-4 pb-1 first-of-type:border-t-0";
+    const row = "flex min-h-[34px] items-center gap-2 rounded-md bg-card px-2 py-1 shadow-[0_0_0_1px_var(--border)]";
+    const choice = "flex flex-wrap items-center justify-between gap-3";
+    const iconButton = (label: string, onPress: typeof OptionsMessage.Type, glyph: string, disabled = false) =>
+      Button(h, { variant: "ghost", size: "icon-compact", label, onPress, disabled, children: glyph });
+
     /** A segmented control: one pressed button, arrow keys move between them. */
     const segmented = (labelId: string, value: string, options: ReadonlyArray<readonly [string, string]>, onPick: (value: string) => typeof OptionsMessage.Type) =>
       ToggleGroup(h, {
@@ -287,114 +299,138 @@ const Options = Html.component({
         onEmit: ({ value }) => (value[0] ? onPick(value[0]) : undefined),
         view: (group) =>
           group
-            .root(h.div.class("seg").attr("aria-labelledby", labelId))
-            .children(options.map(([value, label]) => group.item({ element: h.button, value }).children(label))),
+            .root(h.div.class("inline-flex flex-wrap rounded-lg bg-muted p-0.5").attr("aria-labelledby", labelId))
+            .children(
+              options.map(([value, label]) =>
+                group
+                  .item({
+                    element: h.button.class(
+                      "min-h-[26px] cursor-pointer rounded-md border-0 bg-transparent px-2.5 py-0.5 text-xs text-muted-foreground outline-none transition-colors duration-80 hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_0_0_1px_var(--border)]",
+                    ),
+                    value,
+                  })
+                  .children(label),
+              ),
+            ),
       });
 
-    return h.main(
-      h.header.class("top").children(
+    return h.main.class("mx-auto max-w-[640px] px-5 pt-6 pb-12 text-sm").children(
+      h.header.class("flex items-center gap-2.5 pb-1").children(
         h.img.attrs({ src: "../icons/48.png", alt: "", width: "24", height: "24" }),
-        h.h1(h.span(chrome.i18n.getMessage("appName")), " ", h.span.class("sub").children("Settings")),
+        h.h1.class("m-0 text-lg font-semibold").children(h.span(chrome.i18n.getMessage("appName")), " ", h.span.class("font-normal text-muted-foreground").children("Settings")),
       ),
 
-      h.div.class("preview").children(
-        h.div.class("pvhead").children(
-          h.span.class("lbl").children("Preview"),
-          h.button.class("btn").attr("type", "button").on("click", OptionsMessage.ClickedReplay()).children("Replay"),
+      h.div.class("sticky top-0 z-10 grid gap-1 border-b border-border bg-background py-3").children(
+        h.div.class("flex items-center justify-between").children(
+          h.span.class(hint).children("Preview"),
+          Button(h, { variant: "secondary", size: "compact", onPress: OptionsMessage.ClickedReplay(), children: "Replay" }),
         ),
         model.loaded
-          ? h.p.attr("aria-live", "polite").onMount(DrawPreview({ settings: s, replay: model.replay, nonce: model.nonce }))
-          : h.p("\u00a0"),
+          ? h.p.class("preview-text").attr("aria-live", "polite").onMount(DrawPreview({ settings: s, replay: model.replay, nonce: model.nonce }))
+          : h.p.class("preview-text").children("\u00a0"),
       ),
-      model.saveError && h.p.class("hint err").attr("role", "alert").children(model.saveError),
+      model.saveError && h.p.class(`${hint} text-destructive`).attr("role", "alert").children(model.saveError),
 
-      h.section.attr("aria-labelledby", "h-zones").children(
-        h.h2.class("h").attr("id", "h-zones").children("Time zones ", h.span.class("count").children(`${s.timeZones.length} of ${MAX_TIME_ZONES}`)),
-        h.p.class("hint").children("Times on a page get your zones next to them, in this order. Up to 5. The first one shows on the page; tap a time to see the rest."),
+      h.section.class(section).attr("aria-labelledby", "h-zones").children(
+        h.h2.class(heading).attr("id", "h-zones").children("Time zones ", h.span.class("ml-1 text-xs font-normal text-muted-foreground tabular-nums").children(`${s.timeZones.length} of ${MAX_TIME_ZONES}`)),
+        h.p.class(hint).children("Times on a page get your zones next to them, in this order. Up to 5. The first one shows on the page; tap a time to see the rest."),
         s.timeZones.length
-          ? h.ol.class("rows").children(
+          ? h.ol.class("m-0 grid list-none gap-1 p-0").children(
               s.timeZones.map((z, i) =>
-                h.li.key(z).class(z === model.newZone ? "new" : "").children(
-                  h.span.class("n").children(String(i + 1)),
-                  h.span.class("name").attr("title", z).children(zoneName(z)),
-                  h.span.class("now").children(model.now ? formatZoneTime(z, s.use12Hour, model.now) : ""),
-                  h.button.class("ic").attrs({ type: "button", "aria-label": `Move ${zoneName(z)} up` }).disabled(i === 0)
-                    .on("click", OptionsMessage.ClickedMoveZoneUp({ index: i })).children("↑"),
-                  h.button.class("ic").attrs({ type: "button", "aria-label": `Remove ${zoneName(z)}` })
-                    .on("click", OptionsMessage.ClickedRemoveZone({ index: i })).children("✕"),
+                h.li.key(z).class(row, z === model.newZone && "row-added").children(
+                  h.span.class("w-4 text-xs text-muted-foreground tabular-nums").children(String(i + 1)),
+                  h.span.class("min-w-0 flex-1 truncate").attr("title", z).children(zoneName(z)),
+                  h.span.class("text-xs text-muted-foreground tabular-nums").children(model.now ? formatZoneTime(z, s.use12Hour, model.now) : ""),
+                  iconButton(`Move ${zoneName(z)} up`, OptionsMessage.ClickedMoveZoneUp({ index: i }), "↑", i === 0),
+                  iconButton(`Remove ${zoneName(z)}`, OptionsMessage.ClickedRemoveZone({ index: i }), "✕"),
                 ),
               ),
             )
-          : h.p.class("hint empty").children("No zones. Times on pages are left alone."),
-        h.div.class("add").children(
-          h.select.attr("aria-label", "Add a time zone").disabled(full).value(picked)
-            .on("change", ({ value }) => OptionsMessage.SelectedZone({ zone: value }))
-            .children(
-              top.map((z) => h.option.key(z).attr("value", z).children(z === browserZone ? `${zoneName(z)} (this computer)` : zoneName(z))),
-              rest.length > 0 &&
-                h.optgroup.attr("label", "All zones").children(rest.map((z) => h.option.key(z).attr("value", z).children(z.replace(/_/g, " ")))),
-            ),
-          h.button.class("btn").attr("type", "button").disabled(full).on("click", OptionsMessage.ClickedAddZone())
-            .children(full ? `${MAX_TIME_ZONES} zones max` : "Add zone"),
+          : h.p.class(hint).children("No zones. Times on pages are left alone."),
+        h.div.class("flex flex-wrap items-start gap-2").children(
+          h.div.class("min-w-0 flex-1 max-w-[260px]").children(
+            Select(h, {
+              key: "zone-picker",
+              props: {
+                label: "Add a time zone",
+                value: picked,
+                disabled: full,
+                size: "compact",
+                items: [
+                  ...top.map((z) => ({ value: z, label: z === browserZone ? `${zoneName(z)} (this computer)` : zoneName(z) })),
+                  ...rest.map((z) => ({ value: z, label: z.replace(/_/g, " "), group: "All zones" })),
+                ],
+              },
+              onPick: (zone) => OptionsMessage.SelectedZone({ zone }),
+            }),
+          ),
+          Button(h, { variant: "secondary", size: "compact", disabled: full, onPress: OptionsMessage.ClickedAddZone(), children: full ? `${MAX_TIME_ZONES} zones max` : "Add zone" }),
         ),
-        h.label.class("tog").children(
-          h.input.attr("type", "checkbox").checked(s.use12Hour).on("change", ({ checked }) => OptionsMessage.ToggledTwelveHour({ checked })),
-          " Use 12-hour clock",
+        h.div.class("-mx-3 w-fit").children(
+          Checkbox(h, { id: "twelve-hour", label: "Use 12-hour clock", size: "compact", checked: s.use12Hour, onToggle: (checked) => OptionsMessage.ToggledTwelveHour({ checked }) }),
         ),
       ),
 
-      h.section.attr("aria-labelledby", "h-units").children(
-        h.h2.class("h").attr("id", "h-units").children("Units"),
-        h.p.class("hint").children("Pick what each kind of number turns into. Off leaves that kind alone."),
-        h.div.class("grid").children(
+      h.section.class(section).attr("aria-labelledby", "h-units").children(
+        h.h2.class(heading).attr("id", "h-units").children("Units"),
+        h.p.class(hint).children("Pick what each kind of number turns into. Off leaves that kind alone."),
+        h.div.class("grid gap-2").children(
           UNIT_KINDS.map((k) => {
             const sample = UNIT_SAMPLES[k];
             const options = ["off", ...Object.keys(sample.to)].map((o) => [o, o === "off" ? "Off" : o] as const);
-            return h.div.key(k).class("u").children(
-              h.span.attr("id", `l-${k}`).children(sample.label, " ", h.span.class("cap").children(sampleOriginal(k, s.units[k]))),
+            return h.div.key(k).class(choice).children(
+              h.span.class("min-w-[90px]").attr("id", `l-${k}`).children(sample.label, " ", h.span.class("text-xs text-muted-foreground").children(sampleOriginal(k, s.units[k]))),
               segmented(`l-${k}`, s.units[k], options, (value) => OptionsMessage.PickedUnit({ kind: k, value })),
             );
           }),
         ),
       ),
 
-      h.section.attr("aria-labelledby", "h-look").children(
-        h.h2.class("h").attr("id", "h-look").children("Look and motion"),
-        h.div.class("grid").children(
-          h.div.class("u").children(
-            h.span.attr("id", "l-style").children("Style"),
+      h.section.class(section).attr("aria-labelledby", "h-look").children(
+        h.h2.class(heading).attr("id", "h-look").children("Look and motion"),
+        h.div.class("grid gap-2").children(
+          h.div.class(choice).children(
+            h.span.class("min-w-[90px]").attr("id", "l-style").children("Style"),
             segmented("l-style", s.style, STYLES, (value) => OptionsMessage.PickedStyle({ value })),
           ),
-          h.p.class("hint").children(STYLE_HINTS[s.style]),
-          h.div.class("u").children(
-            h.span.attr("id", "l-anim").children("Animation"),
+          h.p.class(hint).children(STYLE_HINTS[s.style]),
+          h.div.class(choice).children(
+            h.span.class("min-w-[90px]").attr("id", "l-anim").children("Animation"),
             segmented("l-anim", s.animation, ANIMATIONS, (value) => OptionsMessage.PickedAnimation({ value })),
           ),
-          h.p.class("hint").children(MOTION_HINTS[s.animation]),
+          h.p.class(hint).children(MOTION_HINTS[s.animation]),
         ),
       ),
 
-      h.section.attr("aria-labelledby", "h-sites").children(
-        h.h2.class("h").attr("id", "h-sites").children("Sites"),
-        h.p.class("hint").children("Runs everywhere except these, including their subdomains. You can also turn a site off from the toolbar icon."),
-        h.ul.class("rows").children(
+      h.section.class(section).attr("aria-labelledby", "h-sites").children(
+        h.h2.class(heading).attr("id", "h-sites").children("Sites"),
+        h.p.class(hint).children("Runs everywhere except these, including their subdomains. You can also turn a site off from the toolbar icon."),
+        h.ul.class("m-0 grid list-none gap-1 p-0").children(
           s.skipSites.length
             ? s.skipSites.map((site, i) =>
-                h.li.key(site).children(
-                  h.span.class("site").children(site),
-                  h.button.class("ic").attrs({ type: "button", "aria-label": `Stop skipping ${site}` })
-                    .on("click", OptionsMessage.ClickedRemoveSite({ index: i })).children("✕"),
+                h.li.key(site).class(row).children(
+                  h.span.class("flex-1 font-mono text-xs [overflow-wrap:anywhere]").children(site),
+                  iconButton(`Stop skipping ${site}`, OptionsMessage.ClickedRemoveSite({ index: i }), "✕"),
                 ),
               )
-            : h.li.class("empty").children("No skipped sites. Swapping everywhere."),
+            : h.li.class(hint).children("No skipped sites. Swapping everywhere."),
         ),
-        h.form.class("add").on("submit", OptionsMessage.SubmittedSiteForm()).children(
-          h.input.attrs({ placeholder: "example.com", "aria-label": "Site to skip", autocomplete: "off", spellcheck: "false" })
-            .value(model.siteDraft)
-            .on("input", ({ value }) => OptionsMessage.UpdatedSiteDraft({ value })),
-          h.button.class("btn").attr("type", "submit").children("Skip site"),
+        h.form.class("flex flex-wrap items-start gap-2").on("submit", OptionsMessage.SubmittedSiteForm()).children(
+          h.div.class("min-w-0 flex-1 max-w-[260px]").children(
+            Input(h, {
+              id: "skip-site",
+              value: model.siteDraft,
+              placeholder: "example.com",
+              ariaLabel: "Site to skip",
+              autoComplete: "off",
+              size: "compact",
+              invalid: !!model.siteError,
+              onInput: (value) => OptionsMessage.UpdatedSiteDraft({ value }),
+            }),
+          ),
+          Button(h, { variant: "secondary", size: "compact", type: "submit", children: "Skip site" }),
         ),
-        model.siteError && h.p.class("hint err").attr("role", "alert").children(model.siteError),
+        model.siteError && h.p.class(`${hint} text-destructive`).attr("role", "alert").children(model.siteError),
       ),
     );
   },
