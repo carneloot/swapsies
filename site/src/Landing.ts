@@ -62,12 +62,12 @@ const SYSTEMS = [
 ] as const;
 
 const FEATURES = [
-  ["Right where you read", "Times with a time zone, distances, speeds, temperatures, weights and volumes change in place. A dotted underline marks each one."],
+  ["Swaps in place", "Times with a time zone, distances, speeds, temperatures, weights and volumes change where they stand. A dotted underline marks each one."],
   ["Tap to see the original", "Tap a swapped time to step through up to five of your zones, then the page's own text."],
-  ["Stays out of the way", "It skips text fields, editors and code, and copy and find-in-page still see the original."],
-  ["Your look", "Swap in place, add the conversion in brackets or as a small sticker, with six animations from calm to goofy."],
+  ["Leaves your typing alone", "It skips text fields, editors and code blocks. Copy and find-in-page still see the original text."],
+  ["Three styles, six animations", "Swap the value, add the conversion in brackets, or add a small sticker. Board flip is the goofy one."],
   ["Off for a site in one tap", "The toolbar menu switches a site off and counts the swaps on the page."],
-  ["Private by design", "No network requests, no accounts, no analytics. Your settings sync through your own Chrome profile."],
+  ["Nothing leaves your browser", "Swapsies makes no network requests and has no accounts or analytics. Your settings sync through your own Chrome profile."],
 ] as const;
 
 const SHOTS = [
@@ -269,7 +269,7 @@ export const Landing = Html.component({
       h.main.children(
         h.section.class(`${container} grid gap-10 py-20`).attr("aria-labelledby", "h-features").children(
           h.div.class("grid max-w-[560px] gap-3").children(
-            h.h2.class("m-0 text-[28px] leading-tight font-semibold tracking-[-0.02em]").attr("id", "h-features").children("Set it once, read everything"),
+            h.h2.class("m-0 text-[28px] leading-tight font-semibold tracking-[-0.02em]").attr("id", "h-features").children("Pick your units once"),
             h.p.class("m-0 text-[15px] leading-[1.6] text-muted-foreground").children(
               "There's no popup to type numbers into. Pick your zones and units once, and Swapsies handles every site after that.",
             ),

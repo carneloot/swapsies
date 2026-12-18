@@ -8,6 +8,12 @@
   --fluid-accent: light-dark(#e0662b, #f08a50);
 }
 
+/* fff reserves a scrollbar gutter for the settings page's popups. It paints in the page's light
+   background beside the blue hero, and this page's popups never lock scrolling, so drop it. */
+html {
+  scrollbar-gutter: auto;
+}
+
 /* fff's primary button is dark on light; on the blue hero it turns white with blue text, and the
    ghost button stays light. Outside the layers, so they win over the buttons' Tailwind classes. */
 .hero-actions [data-variant="primary"] {
