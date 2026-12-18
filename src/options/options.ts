@@ -7,12 +7,15 @@ import * as UiSchema from "effect/ui/UiSchema";
 import * as BrowserHost from "effect/ui/html/BrowserHost";
 import * as Html from "effect/ui/html/Html";
 import { ToggleGroup } from "effect/ui/kit/ToggleGroup";
+import * as Pleat from "@pleat/ui";
+import { css } from "@pleat/ui";
 import { SettingsSchema } from "../shared/schema";
 import { DEFAULT_SETTINGS, MAX_TIME_ZONES, normalizeHost } from "../shared/settings";
 import type { Settings, UnitKind } from "../shared/types";
 import { SUGGESTED_ZONES, parseSite, zoneName } from "./model";
 import { UNIT_SAMPLES, formatZoneTime, renderPreview, sampleOriginal, stepFlip } from "./preview";
 import { SettingsStore } from "./store";
+import * as S from "./styles";
 
 const STYLES = [
   ["brackets", "Brackets"],
@@ -135,11 +138,11 @@ const DrawPreview = Mount.make(
     Effect.gen(function* () {
       let animation = first.settings.animation;
       const onClick = (e: Event) => {
-        const flip = (e.target as HTMLElement).closest<HTMLElement>(".a-fl");
+        const flip = (e.target as HTMLElement).closest<HTMLElement>("[data-steps]");
         if (flip) stepFlip(flip, animation);
       };
       const onKey = (e: KeyboardEvent) => {
-        const flip = (e.target as HTMLElement).closest<HTMLElement>(".a-fl");
+        const flip = (e.target as HTMLElement).closest<HTMLElement>("[data-steps]");
         if (flip && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
           stepFlip(flip, animation);
@@ -287,118 +290,118 @@ const Options = Html.component({
         onEmit: ({ value }) => (value[0] ? onPick(value[0]) : undefined),
         view: (group) =>
           group
-            .root(h.div.class("seg").attr("aria-labelledby", labelId))
-            .children(options.map(([value, label]) => group.item({ element: h.button, value }).children(label))),
+            .root(h.div.pipe(css(S.segmented)).attr("aria-labelledby", labelId))
+            .children(options.map(([value, label]) => group.item({ element: h.button.pipe(css(S.segment)), value }).children(label))),
       });
 
-    return h.main(
-      h.header.class("top").children(
+    return h.main.pipe(css(S.main)).children(
+      h.header.pipe(css(S.top)).children(
         h.img.attrs({ src: "../icons/48.png", alt: "", width: "24", height: "24" }),
-        h.h1(h.span(chrome.i18n.getMessage("appName")), " ", h.span.class("sub").children("Settings")),
+        h.h1.pipe(css(S.title)).children(h.span(chrome.i18n.getMessage("appName")), " ", h.span.pipe(css(S.subtitle)).children("Settings")),
       ),
 
-      h.div.class("preview").children(
-        h.div.class("pvhead").children(
-          h.span.class("lbl").children("Preview"),
-          h.button.class("btn").attr("type", "button").on("click", OptionsMessage.ClickedReplay()).children("Replay"),
+      h.div.pipe(css(S.preview)).children(
+        h.div.pipe(css(S.previewHead)).children(
+          h.span.pipe(css(S.hint)).children("Preview"),
+          h.button.pipe(css(S.button)).attr("type", "button").on("click", OptionsMessage.ClickedReplay()).children("Replay"),
         ),
         model.loaded
-          ? h.p.attr("aria-live", "polite").onMount(DrawPreview({ settings: s, replay: model.replay, nonce: model.nonce }))
-          : h.p("\u00a0"),
+          ? h.p.pipe(css(S.previewText)).attr("aria-live", "polite").onMount(DrawPreview({ settings: s, replay: model.replay, nonce: model.nonce }))
+          : h.p.pipe(css(S.previewText)).children("\u00a0"),
       ),
-      model.saveError && h.p.class("hint err").attr("role", "alert").children(model.saveError),
+      model.saveError && h.p.pipe(css(S.hintError)).attr("role", "alert").children(model.saveError),
 
-      h.section.attr("aria-labelledby", "h-zones").children(
-        h.h2.class("h").attr("id", "h-zones").children("Time zones ", h.span.class("count").children(`${s.timeZones.length} of ${MAX_TIME_ZONES}`)),
-        h.p.class("hint").children("Times on a page get your zones next to them, in this order. Up to 5. The first one shows on the page; tap a time to see the rest."),
+      h.section.pipe(css(S.section)).attr("aria-labelledby", "h-zones").children(
+        h.h2.pipe(css(S.heading)).attr("id", "h-zones").children("Time zones ", h.span.pipe(css(S.count)).children(`${s.timeZones.length} of ${MAX_TIME_ZONES}`)),
+        h.p.pipe(css(S.hint)).children("Times on a page get your zones next to them, in this order. Up to 5. The first one shows on the page; tap a time to see the rest."),
         s.timeZones.length
-          ? h.ol.class("rows").children(
+          ? h.ol.pipe(css(S.rows)).children(
               s.timeZones.map((z, i) =>
-                h.li.key(z).class(z === model.newZone ? "new" : "").children(
-                  h.span.class("n").children(String(i + 1)),
-                  h.span.class("name").attr("title", z).children(zoneName(z)),
-                  h.span.class("now").children(model.now ? formatZoneTime(z, s.use12Hour, model.now) : ""),
-                  h.button.class("ic").attrs({ type: "button", "aria-label": `Move ${zoneName(z)} up` }).disabled(i === 0)
+                h.li.key(z).pipe(css(z === model.newZone ? S.rowAdded : S.row)).children(
+                  h.span.pipe(css(S.zoneIndex)).children(String(i + 1)),
+                  h.span.pipe(css(S.zoneName)).attr("title", z).children(zoneName(z)),
+                  h.span.pipe(css(S.zoneNow)).children(model.now ? formatZoneTime(z, s.use12Hour, model.now) : ""),
+                  h.button.pipe(css(S.iconButton)).attrs({ type: "button", "aria-label": `Move ${zoneName(z)} up` }).disabled(i === 0)
                     .on("click", OptionsMessage.ClickedMoveZoneUp({ index: i })).children("↑"),
-                  h.button.class("ic").attrs({ type: "button", "aria-label": `Remove ${zoneName(z)}` })
+                  h.button.pipe(css(S.iconButton)).attrs({ type: "button", "aria-label": `Remove ${zoneName(z)}` })
                     .on("click", OptionsMessage.ClickedRemoveZone({ index: i })).children("✕"),
                 ),
               ),
             )
-          : h.p.class("hint empty").children("No zones. Times on pages are left alone."),
-        h.div.class("add").children(
-          h.select.attr("aria-label", "Add a time zone").disabled(full).value(picked)
+          : h.p.pipe(css(S.hint)).children("No zones. Times on pages are left alone."),
+        h.div.pipe(css(S.addRow)).children(
+          h.select.pipe(css(S.field)).attr("aria-label", "Add a time zone").disabled(full).value(picked)
             .on("change", ({ value }) => OptionsMessage.SelectedZone({ zone: value }))
             .children(
               top.map((z) => h.option.key(z).attr("value", z).children(z === browserZone ? `${zoneName(z)} (this computer)` : zoneName(z))),
               rest.length > 0 &&
                 h.optgroup.attr("label", "All zones").children(rest.map((z) => h.option.key(z).attr("value", z).children(z.replace(/_/g, " ")))),
             ),
-          h.button.class("btn").attr("type", "button").disabled(full).on("click", OptionsMessage.ClickedAddZone())
+          h.button.pipe(css(S.button)).attr("type", "button").disabled(full).on("click", OptionsMessage.ClickedAddZone())
             .children(full ? `${MAX_TIME_ZONES} zones max` : "Add zone"),
         ),
-        h.label.class("tog").children(
-          h.input.attr("type", "checkbox").checked(s.use12Hour).on("change", ({ checked }) => OptionsMessage.ToggledTwelveHour({ checked })),
+        h.label.pipe(css(S.toggle)).children(
+          h.input.pipe(css(S.checkbox)).attr("type", "checkbox").checked(s.use12Hour).on("change", ({ checked }) => OptionsMessage.ToggledTwelveHour({ checked })),
           " Use 12-hour clock",
         ),
       ),
 
-      h.section.attr("aria-labelledby", "h-units").children(
-        h.h2.class("h").attr("id", "h-units").children("Units"),
-        h.p.class("hint").children("Pick what each kind of number turns into. Off leaves that kind alone."),
-        h.div.class("grid").children(
+      h.section.pipe(css(S.section)).attr("aria-labelledby", "h-units").children(
+        h.h2.pipe(css(S.heading)).attr("id", "h-units").children("Units"),
+        h.p.pipe(css(S.hint)).children("Pick what each kind of number turns into. Off leaves that kind alone."),
+        h.div.pipe(css(S.grid)).children(
           UNIT_KINDS.map((k) => {
             const sample = UNIT_SAMPLES[k];
             const options = ["off", ...Object.keys(sample.to)].map((o) => [o, o === "off" ? "Off" : o] as const);
-            return h.div.key(k).class("u").children(
-              h.span.attr("id", `l-${k}`).children(sample.label, " ", h.span.class("cap").children(sampleOriginal(k, s.units[k]))),
+            return h.div.key(k).pipe(css(S.choiceRow)).children(
+              h.span.pipe(css(S.choiceLabel)).attr("id", `l-${k}`).children(sample.label, " ", h.span.pipe(css(S.caption)).children(sampleOriginal(k, s.units[k]))),
               segmented(`l-${k}`, s.units[k], options, (value) => OptionsMessage.PickedUnit({ kind: k, value })),
             );
           }),
         ),
       ),
 
-      h.section.attr("aria-labelledby", "h-look").children(
-        h.h2.class("h").attr("id", "h-look").children("Look and motion"),
-        h.div.class("grid").children(
-          h.div.class("u").children(
-            h.span.attr("id", "l-style").children("Style"),
+      h.section.pipe(css(S.section)).attr("aria-labelledby", "h-look").children(
+        h.h2.pipe(css(S.heading)).attr("id", "h-look").children("Look and motion"),
+        h.div.pipe(css(S.grid)).children(
+          h.div.pipe(css(S.choiceRow)).children(
+            h.span.pipe(css(S.choiceLabel)).attr("id", "l-style").children("Style"),
             segmented("l-style", s.style, STYLES, (value) => OptionsMessage.PickedStyle({ value })),
           ),
-          h.p.class("hint").children(STYLE_HINTS[s.style]),
-          h.div.class("u").children(
-            h.span.attr("id", "l-anim").children("Animation"),
+          h.p.pipe(css(S.hint)).children(STYLE_HINTS[s.style]),
+          h.div.pipe(css(S.choiceRow)).children(
+            h.span.pipe(css(S.choiceLabel)).attr("id", "l-anim").children("Animation"),
             segmented("l-anim", s.animation, ANIMATIONS, (value) => OptionsMessage.PickedAnimation({ value })),
           ),
-          h.p.class("hint").children(MOTION_HINTS[s.animation]),
+          h.p.pipe(css(S.hint)).children(MOTION_HINTS[s.animation]),
         ),
       ),
 
-      h.section.attr("aria-labelledby", "h-sites").children(
-        h.h2.class("h").attr("id", "h-sites").children("Sites"),
-        h.p.class("hint").children("Runs everywhere except these, including their subdomains. You can also turn a site off from the toolbar icon."),
-        h.ul.class("rows").children(
+      h.section.pipe(css(S.section)).attr("aria-labelledby", "h-sites").children(
+        h.h2.pipe(css(S.heading)).attr("id", "h-sites").children("Sites"),
+        h.p.pipe(css(S.hint)).children("Runs everywhere except these, including their subdomains. You can also turn a site off from the toolbar icon."),
+        h.ul.pipe(css(S.rows)).children(
           s.skipSites.length
             ? s.skipSites.map((site, i) =>
-                h.li.key(site).children(
-                  h.span.class("site").children(site),
-                  h.button.class("ic").attrs({ type: "button", "aria-label": `Stop skipping ${site}` })
+                h.li.key(site).pipe(css(S.row)).children(
+                  h.span.pipe(css(S.siteName)).children(site),
+                  h.button.pipe(css(S.iconButton)).attrs({ type: "button", "aria-label": `Stop skipping ${site}` })
                     .on("click", OptionsMessage.ClickedRemoveSite({ index: i })).children("✕"),
                 ),
               )
-            : h.li.class("empty").children("No skipped sites. Swapping everywhere."),
+            : h.li.pipe(css(S.rowEmpty)).children("No skipped sites. Swapping everywhere."),
         ),
-        h.form.class("add").on("submit", OptionsMessage.SubmittedSiteForm()).children(
-          h.input.attrs({ placeholder: "example.com", "aria-label": "Site to skip", autocomplete: "off", spellcheck: "false" })
+        h.form.pipe(css(S.addRow)).on("submit", OptionsMessage.SubmittedSiteForm()).children(
+          h.input.pipe(css(S.field)).attrs({ placeholder: "example.com", "aria-label": "Site to skip", autocomplete: "off", spellcheck: "false" })
             .value(model.siteDraft)
             .on("input", ({ value }) => OptionsMessage.UpdatedSiteDraft({ value })),
-          h.button.class("btn").attr("type", "submit").children("Skip site"),
+          h.button.pipe(css(S.button)).attr("type", "submit").children("Skip site"),
         ),
-        model.siteError && h.p.class("hint err").attr("role", "alert").children(model.siteError),
+        model.siteError && h.p.pipe(css(S.hintError)).attr("role", "alert").children(model.siteError),
       ),
     );
   },
 }).pipe(Component.provide(Layer.mergeAll(LoadSettings.layer, SaveSettings.layer).pipe(Layer.provideMerge(SettingsStore.layer))));
 
 document.title = `${chrome.i18n.getMessage("appName")} · Settings`;
-Effect.runFork(Layer.launch(BrowserHost.mount(Options, {}, document.getElementById("app")!)));
+Effect.runFork(Layer.launch(BrowserHost.mount(Options, {}, document.getElementById("app")!).pipe(Layer.provide(Pleat.layer))));

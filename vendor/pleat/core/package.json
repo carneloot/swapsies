@@ -1,0 +1,8 @@
+{
+  "name": "@pleat/core",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.ts" },
+  "peerDependencies": { "effect": "^4.1.4" }
+}

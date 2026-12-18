@@ -12,12 +12,15 @@
   },
   "devDependencies": {
     "@types/chrome": "^0.0.287",
+    "csstype": "^3.2.3",
     "esbuild": "^0.24.0",
     "jsdom": "^25.0.1",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   },
   "dependencies": {
+    "@pleat/core": "file:vendor/pleat/core",
+    "@pleat/ui": "file:vendor/pleat/ui",
     "effect": "4.2.1"
   }
 }

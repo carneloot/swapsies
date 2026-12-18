@@ -6,10 +6,13 @@ import * as UiSchema from "effect/ui/UiSchema";
 import * as BrowserHost from "effect/ui/html/BrowserHost";
 import * as Html from "effect/ui/html/Html";
 import { Switch } from "effect/ui/kit/Switch";
+import * as Pleat from "@pleat/ui";
+import { css } from "@pleat/ui";
 import { SettingsSchema } from "../shared/schema";
 import { normalizeHost } from "../shared/settings";
 import { Browser, SettingsStore } from "../options/store";
 import { setSiteEnabled, skippedBy } from "./site-toggle";
+import * as S from "./styles";
 
 const PopupMessage = UiSchema.TaggedEnum({
   LoadedTab: { tabId: Schema.NullOr(Schema.Number), host: Schema.NullOr(Schema.String), settings: SettingsSchema },
@@ -131,26 +134,26 @@ const Popup = Html.component({
       : normalizeHost(by) === model.host
         ? "Off on this site."
         : `Off because ${normalizeHost(by)} is skipped. Turning it on removes that.`;
-    return h.main(
-      h.header.class("top").children(h.img.attrs({ src: "../icons/32.png", alt: "", width: "16", height: "16" }), h.span(appName)),
+    return h.main.pipe(css(S.main)).children(
+      h.header.pipe(css(S.top)).children(h.img.attrs({ src: "../icons/32.png", alt: "", width: "16", height: "16" }), h.span(appName)),
       !model.loaded
-        ? h.div.class("site").children(h.p.class("note").children(" "))
+        ? h.div.pipe(css(S.site)).children(h.p.pipe(css(S.note)).children(" "))
         : model.host
-          ? h.div.class("site").children(
+          ? h.div.pipe(css(S.site)).children(
               Switch(h, {
                 props: { checked: !by },
                 onToggle: ({ checked }) => PopupMessage.ToggledSite({ checked }),
                 view: (parts) =>
-                  h.label.class("row").children(
-                    h.span.class("host").children(model.host ?? ""),
-                    parts.root(h.button.class("switch").attr("aria-label", `${appName} on ${model.host}`)).children(parts.thumb(h.span.class("thumb"))),
+                  h.label.pipe(css(S.row)).children(
+                    h.span.pipe(css(S.host)).children(model.host ?? ""),
+                    parts.root(h.button.pipe(css(S.switchTrack)).attr("aria-label", `${appName} on ${model.host}`)).children(parts.thumb(h.span.pipe(css(S.thumb)))),
                   ),
               }),
-              h.p.class("note").attr("aria-live", "polite").children(note),
-              model.error && h.p.class("note err").attr("role", "alert").children(model.error),
+              h.p.pipe(css(S.note)).attr("aria-live", "polite").children(note),
+              model.error && h.p.pipe(css(S.note, S.error)).attr("role", "alert").children(model.error),
             )
-          : h.p.class("note").children(`${appName} only works on web pages.`),
-      h.button.class("link").attr("type", "button").on("click", PopupMessage.ClickedSettings()).children("Settings"),
+          : h.p.pipe(css(S.note)).children(`${appName} only works on web pages.`),
+      h.button.pipe(css(S.link)).attr("type", "button").on("click", PopupMessage.ClickedSettings()).children("Settings"),
     );
   },
 }).pipe(
@@ -160,4 +163,4 @@ const Popup = Html.component({
 );
 
 document.title = chrome.i18n.getMessage("appName");
-Effect.runFork(Layer.launch(BrowserHost.mount(Popup, {}, document.getElementById("app")!)));
+Effect.runFork(Layer.launch(BrowserHost.mount(Popup, {}, document.getElementById("app")!).pipe(Layer.provide(Pleat.layer))));

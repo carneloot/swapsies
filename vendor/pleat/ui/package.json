@@ -1,0 +1,8 @@
+{
+  "name": "@pleat/ui",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.ts" },
+  "peerDependencies": { "@pleat/core": "0.2.0", "effect": "^4.1.4" }
+}

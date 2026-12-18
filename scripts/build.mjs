@@ -6,7 +6,7 @@ const watch = process.argv.includes("--watch");
 
 await rm("dist", { recursive: true, force: true });
 await cp("static", "dist", { recursive: true });
-for (const file of ["content/content.css", "options/options.html", "options/options.css", "popup/popup.html", "popup/popup.css"]) {
+for (const file of ["content/content.css", "options/options.html", "popup/popup.html"]) {
   await cp(`src/${file}`, `dist/${file}`);
 }
 
@@ -29,7 +29,7 @@ if (watch) {
   await (await esbuild.context(options)).watch();
 } else {
   const { metafile } = await esbuild.build({ ...options, metafile: true });
-  // The content script runs on every page, so it must not bundle the Effect runtime.
-  const leaked = Object.keys(metafile.outputs["dist/content/content.js"].inputs).filter((f) => f.includes("node_modules/effect/"));
-  if (leaked.length) throw new Error(`content script bundles effect via ${leaked[0]}`);
+  // The content script runs on every page, so it must not bundle the Effect runtime or Pleat, which needs it.
+  const leaked = Object.keys(metafile.outputs["dist/content/content.js"].inputs).filter((f) => /node_modules\/effect\/|vendor\/pleat\//.test(f));
+  if (leaked.length) throw new Error(`content script bundles effect or pleat via ${leaked[0]}`);
 }

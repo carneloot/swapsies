@@ -1,7 +1,17 @@
 // The sample sentence at the top of the settings page. It approximates what the content script
 // draws on a page, so every setting change can replay on the spot.
 import type { Animation, Settings, UnitKind } from "../shared/types";
+import { cssClass } from "@pleat/ui";
 import { zoneName } from "./model";
+import * as S from "./styles";
+
+const cls = {
+  value: cssClass(S.annotationValue),
+  clip: cssClass(S.annotationClip),
+  brackets: cssClass(S.brackets),
+  sticker: cssClass(S.sticker),
+  flip: cssClass(S.flip),
+};
 
 /** Which values replay: one unit kind, the time, or everything. */
 export type Replay = UnitKind | "time" | "all" | null;
@@ -66,15 +76,15 @@ export function renderPreview(root: HTMLElement, s: Settings, replay: Replay): v
     if (!to?.length) return esc(from);
     const go = replay === "all" || replay === key ? " data-go" : "";
     if (s.style === "brackets") {
-      return `${esc(from)} <span class="a-br"${go}>【<span class="in">${esc(to.join(" · "))}</span>】</span>`;
+      return `${esc(from)} <span class="${cls.brackets}"${go}>【<span class="${cls.value}">${esc(to.join(" · "))}</span>】</span>`;
     }
     if (s.style === "sticker") {
       const more = to.length > 1 ? ` +${to.length - 1}` : "";
-      return `${esc(from)}<span class="a-st"${go}><span class="in">${esc(to[0] + more)}</span></span>`;
+      return `${esc(from)}<span class="${cls.sticker}"${go}><span class="${cls.value}">${esc(to[0] + more)}</span></span>`;
     }
     // Flip replaces the original. Tapping steps through the other zones, then back to the original.
     const steps = [...to, from];
-    return `<span class="a-fl" role="button" tabindex="0" title="Tap to see the original"${go} data-steps="${esc(JSON.stringify(steps))}" data-i="0"><span class="in">${esc(go ? from : to[0])}</span></span>`;
+    return `<span class="${cls.flip}" role="button" tabindex="0" title="Tap to see the original"${go} data-steps="${esc(JSON.stringify(steps))}" data-i="0"><span class="${cls.value}">${esc(go ? from : to[0])}</span></span>`;
   };
   const unit = (k: UnitKind) => {
     const target = s.units[k];
@@ -88,7 +98,7 @@ export function renderPreview(root: HTMLElement, s: Settings, replay: Replay): v
     `The live Q&amp;A starts ${value("time", TIME_FROM, times)}.`;
 
   root.querySelectorAll<HTMLElement>("[data-go]").forEach((el, i) => {
-    const inner = el.querySelector<HTMLElement>(".in")!;
+    const inner = el.firstElementChild as HTMLElement;
     const next = el.dataset.steps ? JSON.parse(el.dataset.steps)[0] : inner.textContent!;
     setTimeout(() => play(inner, next, s.animation, s.style === "flip"), 120 + i * 90);
   });
@@ -99,7 +109,7 @@ export function stepFlip(el: HTMLElement, animation: Animation): void {
   const steps: string[] = JSON.parse(el.dataset.steps!);
   const i = (Number(el.dataset.i) + 1) % steps.length;
   el.dataset.i = String(i);
-  play(el.querySelector<HTMLElement>(".in")!, steps[i], animation, true);
+  play(el.firstElementChild as HTMLElement, steps[i], animation, true);
 }
 
 /**
@@ -112,7 +122,7 @@ function play(inner: HTMLElement, next: string, animation: Animation, out: boole
   // A newer play on the same value stops an older scramble.
   const run = String(Number(inner.dataset.run ?? 0) + 1);
   inner.dataset.run = run;
-  inner.parentElement!.classList.toggle("clip", animation === "roll");
+  inner.parentElement!.classList.toggle(cls.clip, animation === "roll");
   const set = () => (inner.textContent = next);
   const two = (outKf: Keyframe[], outMs: number, inKf: Keyframe[], inMs: number, easing = "ease-out") => {
     const enter = () => {
