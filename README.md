@@ -14,6 +14,8 @@ Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked"
 
 To skip building, download the `swapsies-<version>` artifact from the latest [Build](../../actions/workflows/build.yml) run on main and unzip it. The same zip uploads to the Chrome Web Store as is.
 
+To release, bump `version` in `static/manifest.json`, then push a matching tag such as `v0.2.0`. The Build workflow attaches `swapsies-0.2.0.zip` to a GitHub Release for that tag. A tag with a suffix, such as `v0.2.0-rc.1`, makes a prerelease.
+
 For a page to try the content script without installing it, run `node src/content/test-page/build.mjs` after `npm run build` and open `dist/test-page/index.html`. It accepts `?rows=N`, `?style=` and `?animation=`.
 
 ## Layout
