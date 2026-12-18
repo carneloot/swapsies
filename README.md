@@ -25,3 +25,4 @@ For a page to try the content script without installing it, run `node src/conten
 | `src/options/` | The settings page |
 | `src/popup/` | The toolbar menu with the per-site on/off switch |
 | `static/` | Manifest, icons, and the product name in `_locales/en/messages.json` |
+| `assets/` | Icon sources: `icon.svg` for the 32, 48 and 128 px PNGs, and the heavier `icon-16.svg` for 16 px |
