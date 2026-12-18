@@ -1,6 +1,7 @@
 // Storage and browser access for the settings page and toolbar menu, as Effect services,
 // so Commands and Subscriptions can be faked in tests.
 import { Context, Effect, Layer, Option, Queue, Schema, Stream } from "effect";
+import { COUNT_REQUEST, isCountReport } from "../shared/messages";
 import { DEFAULT_SETTINGS, STORAGE_KEY, withDefaults } from "../shared/settings";
 import { SettingsSchema } from "../shared/schema";
 import type { Settings } from "../shared/types";
@@ -53,13 +54,36 @@ export class SettingsStore extends Context.Service<
 export class Browser extends Context.Service<
   Browser,
   {
-    /** The URL of the tab the toolbar menu was opened on, if it has one. */
-    readonly activeTabUrl: Effect.Effect<string | undefined>;
+    /** The tab the toolbar menu was opened on. */
+    readonly activeTab: Effect.Effect<{ readonly id: number | undefined; readonly url: string | undefined }>;
+    /** Values converted on a tab: its count now, if its page script answers, then each change. */
+    readonly swapCounts: (tabId: number) => Stream.Stream<number>;
     readonly openSettings: Effect.Effect<void>;
   }
 >()("swapsies/Browser") {
   static readonly layer = Layer.succeed(this, {
-    activeTabUrl: Effect.promise(() => chrome.tabs.query({ active: true, currentWindow: true })).pipe(Effect.map(([tab]) => tab?.url)),
+    activeTab: Effect.promise(() => chrome.tabs.query({ active: true, currentWindow: true })).pipe(Effect.map(([tab]) => ({ id: tab?.id, url: tab?.url }))),
+    swapCounts: (tabId) =>
+      Stream.callback<number>((queue) =>
+        Effect.acquireRelease(
+          Effect.sync(() => {
+            let live = false;
+            const listener = (message: unknown, sender: chrome.runtime.MessageSender) => {
+              if (!isCountReport(message) || sender.tab?.id !== tabId) return;
+              live = true;
+              Queue.offerUnsafe(queue, message.count);
+            };
+            chrome.runtime.onMessage.addListener(listener);
+            // No page script, as on a page opened before Swapsies was installed, means no count.
+            chrome.tabs.sendMessage(tabId, { type: COUNT_REQUEST }).then(
+              (count: unknown) => typeof count === "number" && !live && Queue.offerUnsafe(queue, count),
+              () => {},
+            );
+            return listener;
+          }),
+          (listener) => Effect.sync(() => chrome.runtime.onMessage.removeListener(listener)),
+        ),
+      ),
     openSettings: Effect.promise(() => chrome.runtime.openOptionsPage()).pipe(Effect.andThen(Effect.sync(() => window.close()))),
   });
 }

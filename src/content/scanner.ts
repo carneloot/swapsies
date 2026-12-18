@@ -66,6 +66,8 @@ export class Scanner {
     private readonly root: HTMLElement,
     settings: Settings,
     private readonly find: Find,
+    /** Called when `count` may have changed. Cheap: it can run once per batch or mutation. */
+    private readonly onCount: () => void = () => {},
   ) {
     this.settings = settings;
   }
@@ -112,10 +114,10 @@ export class Scanner {
     this.settings = { ...this.settings, animation };
   }
 
-  /** Number of values currently converted on the page. */
+  /** Number of values currently converted on the page. Text the page removed along with its element no longer counts. */
   get count(): number {
     let n = 0;
-    for (const r of this.records.values()) n += r.items.length;
+    for (const r of this.records.values()) if (r.node.isConnected) n += r.items.length;
     return n;
   }
 
@@ -177,6 +179,7 @@ export class Scanner {
           // The page rewrote a value we split; drop our copy and convert the new text.
           this.unrender(record, false);
           this.records.delete(text);
+          this.onCount();
         }
         if (text.parentElement && !isSkipped(text.parentElement)) this.consider(text);
         continue;
@@ -188,6 +191,7 @@ export class Scanner {
           this.records.delete(node as Text);
         }
       }
+      if (m.removedNodes.length) this.onCount();
       for (const node of m.addedNodes) {
         if (node instanceof Element || node instanceof Text) this.enqueueRoot(node);
       }
@@ -261,7 +265,9 @@ export class Scanner {
     });
     // Ignore the mutations our own edits produced.
     this.mo?.takeRecords();
-    if (added.length) this.animateIn(added);
+    if (!added.length) return;
+    this.onCount();
+    this.animateIn(added);
   }
 
   /** Plays the entrance for values on screen, staggered. Values off screen just show the result. */

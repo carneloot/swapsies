@@ -8,7 +8,12 @@ export interface Deps {
   watchSettings: (callback: (settings: Settings) => void) => () => void;
   find: Find;
   isSiteSkipped: (hostname: string, skipSites: readonly string[]) => boolean;
+  /** Tells the background worker how many values are converted, for the toolbar badge. */
+  report: (count: number) => void;
 }
+
+/** Counts reach the badge at most this often, so a page converting in many batches sends few messages. */
+export const REPORT_MS = 250;
 
 /** What changes the converted text or its look. Animation and other sites' skip entries do not. */
 const renderKey = (s: Settings) => JSON.stringify([s.timeZones, s.use12Hour, s.units, s.style]);
@@ -17,9 +22,19 @@ const renderKey = (s: Settings) => JSON.stringify([s.timeZones, s.use12Hour, s.u
  * Starts Swapsies on the page and follows settings changes live: a changed style, unit or
  * zone re-renders, skipping the site restores the page, and un-skipping scans again.
  */
-export async function runSwapsies(deps: Deps): Promise<{ scanner: () => Scanner | null }> {
+export async function runSwapsies(deps: Deps): Promise<{ scanner: () => Scanner | null; resend: () => void }> {
   let scanner: Scanner | null = null;
   let current: Settings | null = null;
+  // Chrome starts each page with no badge, so a page with nothing converted never sends a message.
+  let sent = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const countChanged = () => {
+    timer ??= setTimeout(() => {
+      timer = undefined;
+      const count = scanner?.count ?? 0;
+      if (count !== sent) deps.report((sent = count));
+    }, REPORT_MS);
+  };
 
   const apply = (next: Settings) => {
     const prev = current;
@@ -27,15 +42,23 @@ export async function runSwapsies(deps: Deps): Promise<{ scanner: () => Scanner 
     if (deps.isSiteSkipped(deps.hostname, next.skipSites)) {
       scanner?.stop();
       scanner = null;
-      return;
+      return countChanged();
     }
     if (scanner && prev && renderKey(prev) === renderKey(next)) return scanner.setAnimation(next.animation);
     scanner?.stop();
-    scanner = new Scanner(deps.root, next, deps.find);
+    scanner = new Scanner(deps.root, next, deps.find, countChanged);
     scanner.start();
+    countChanged();
   };
 
   apply(await deps.loadSettings());
   deps.watchSettings(apply);
-  return { scanner: () => scanner };
+  return {
+    scanner: () => scanner,
+    // Chrome clears the badge when the tab shows this page again, as after back/forward.
+    resend: () => {
+      sent = 0;
+      countChanged();
+    },
+  };
 }
