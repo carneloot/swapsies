@@ -6,11 +6,11 @@ A Chrome extension (Manifest V3) that converts times and units on the page in pl
 
 ```sh
 npm install
-npm run check   # typecheck, tests, build
+npm run check   # typecheck, lint, tests, build
 npm run watch   # rebuild on change
 ```
 
-Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked". Swapsies needs Chrome 125 or later.
+The build uses Vite (with Rolldown and the Oxc minifier), configured in `vite.config.ts`, and compiles the Tailwind stylesheet for the settings page and toolbar menu; tests run on Vitest and linting on oxlint. Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked". Swapsies needs Chrome 125 or later.
 
 To skip building, download the `swapsies-<version>` artifact from the latest [Build](../../actions/workflows/build.yml) run on main and unzip it. The same zip uploads to the Chrome Web Store as is.
 
