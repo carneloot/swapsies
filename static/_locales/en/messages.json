@@ -4,6 +4,6 @@
     "description": "Product name. The manifest and UI read it via chrome.i18n."
   },
   "appDescription": {
-    "message": "Converts times and units on the page in place, automatically."
+    "message": "Every number, your units. Swapsies swaps times, distances, speeds and temperatures on any page for yours. Tap to swap back."
   }
 }
