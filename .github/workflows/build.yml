@@ -3,11 +3,14 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -25,3 +28,19 @@ jobs:
           name: swapsies-${{ steps.version.outputs.version }}
           path: dist/
           if-no-files-found: error
+      # A tag v1.2.0, or a prerelease tag such as v1.2.0-rc.1, publishes the zip
+      # to a GitHub Release. The tag must match the manifest version.
+      - if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          case "$tag" in
+            "v$VERSION") prerelease= ;;
+            "v$VERSION"-*) prerelease=--prerelease ;;
+            *) echo "::error::Tag $tag does not match manifest version $VERSION"; exit 1 ;;
+          esac
+          zip="swapsies-${tag#v}.zip"
+          (cd dist && zip -qr "../$zip" .)
+          gh release create "$tag" "$zip" --verify-tag --generate-notes $prerelease
