@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Amp orb setup: installs dependencies for the extension and the landing page in site/.
+# Amp runs this once per fresh orb, and again over a stale snapshot, so every step is safe to repeat.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+step() { echo "==> $1"; SECONDS=0; }
+done_step() { echo "    took ${SECONDS}s"; }
+
+step "npm ci (extension)"
+npm ci --no-audit --no-fund --prefer-offline
+done_step
+
+step "npm ci (site/)"
+npm ci --prefix site --no-audit --no-fund --prefer-offline
+done_step
+
+# agent-browser's Chrome for Testing loads the unpacked extension. Orbs ship it; install it only if missing.
+# agent-browser --extension needs an X display, so run that Chrome with --headless=new --load-extension=dist and attach over --cdp.
+step "Chrome for Testing"
+if compgen -G "$HOME/.agent-browser/browsers/chrome-*/chrome" >/dev/null; then
+  echo "    already installed"
+else
+  agent-browser install
+fi
+done_step
