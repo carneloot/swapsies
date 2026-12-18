@@ -50,6 +50,8 @@ const IN: Partial<Record<Animation, Phase>> = {
 
 const SCRAMBLE_FRAMES = 10;
 const SCRAMBLE_TICK_MS = 32;
+/** Equal-width digits while Scramble runs; the settled value uses the page's own digits. */
+const SCRAMBLING = "swapsies-scrambling";
 
 /** Delay between values that animate together, capped so long tables do not drag on. */
 export const STAGGER_MS = 90;
@@ -70,6 +72,7 @@ export function effectiveAnimation(animation: Animation): Animation {
 export function stop(el: HTMLElement): void {
   clearTimeout(timers.get(el));
   timers.delete(el);
+  el.classList.remove(SCRAMBLING);
   el.getAnimations?.().forEach((a) => a.cancel());
 }
 
@@ -97,6 +100,7 @@ export function play(el: HTMLElement, next: string, animation: Animation, { out,
     let frame = 0;
     const tick = () => {
       frame++;
+      el.classList.add(SCRAMBLING);
       const settled = Math.floor((frame / SCRAMBLE_FRAMES) * next.length);
       el.textContent = [...next]
         .map((c, i) => (i < settled || !/\d/.test(c) ? c : String(Math.floor(Math.random() * 10))))
@@ -105,6 +109,7 @@ export function play(el: HTMLElement, next: string, animation: Animation, { out,
       if (frame < SCRAMBLE_FRAMES) timers.set(el, setTimeout(tick, SCRAMBLE_TICK_MS));
       else {
         el.textContent = next;
+        el.classList.remove(SCRAMBLING);
         timers.delete(el);
       }
     };

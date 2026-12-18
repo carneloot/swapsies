@@ -21,6 +21,11 @@
       td:first-child { color: #78716c; width: 45%; }
       pre, code { font: 12px ui-monospace, monospace; background: #f5f5f4; }
       a { color: #2563eb; }
+      /* A product spec card whose label rule also matches any span inside the value, like many shop themes. */
+      .specs { display: flex; gap: 32px; margin: 16px 0; font-family: system-ui, sans-serif; }
+      .spec { display: flex; flex-direction: column; gap: 4px; }
+      .spec-value { font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #0f172a; }
+      .spec span { font-size: 13px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: #7c8aa5; }
     </style>
   </head>
   <body>
@@ -32,6 +37,11 @@
     </div>
     <main id="article">
       <h1>Driving the Pacific Coast Highway in winter</h1>
+      <div class="specs">
+        <div class="spec"><div class="spec-value">16″ × 3″</div><span>Tire size</span></div>
+        <div class="spec"><div class="spec-value">20 mph</div><span>Top speed</span></div>
+        <div class="spec"><div class="spec-value">55 lb</div><span>Weight</span></div>
+      </div>
       <p>The full route runs 655 miles from Dana Point to Leggett. Most of it is two lanes with a 55 mph limit, and the Bixby Bridge deck sits 260 feet above the creek.</p>
       <p>December days stay mild, around 64°F in Big Sur, and a 14-gallon tank gets you from Monterey to San Simeon and back. Our live Q&amp;A with the road crew starts Saturday at 6:00 PM PT.</p>
       <p>Values inside a link stay part of the link: <a href="#">see the 12 mi bypass</a>.</p>
