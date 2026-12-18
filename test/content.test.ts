@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { DEFAULT_SETTINGS, isSiteSkipped } from "../src/shared/settings";
 import type { Conversion, Settings } from "../src/shared/types";
 import { REPORT_MS, runSwapsies } from "../src/content/run";
 import { badgeText } from "../src/shared/messages";
-import type { Scanner } from "../src/content/scanner";
+import type { Find, Scanner } from "../src/content/scanner";
 
 // Stand-in engine: "N mi" becomes kilometres, "H:00 PT" becomes two zones.
 function fakeFind(text: string): Conversion[] {
@@ -31,8 +31,8 @@ function shown(el: Element): string {
 }
 
 let push: (s: Settings) => void;
-let find: ReturnType<typeof vi.fn>;
-let report: ReturnType<typeof vi.fn>;
+let find: Mock<Find>;
+let report: Mock<(count: number) => void>;
 /** Holds worker replies until released, to test changes that land while a batch is in flight. */
 let hold: Promise<void> | null = null;
 let scanner: () => Scanner | null;
