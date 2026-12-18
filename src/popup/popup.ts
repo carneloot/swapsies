@@ -146,7 +146,7 @@ const Popup = Html.component({
           : model.host && model.optedOut
             ? [
                 h.p.class("m-0 font-mono").children(model.host),
-                h.p.class(noteClass).children(`This page turns ${appName} off, so its own examples show as written.`),
+                h.p.class(noteClass).children(`This page turns ${appName} off.`),
               ]
             : model.host
             ? [
