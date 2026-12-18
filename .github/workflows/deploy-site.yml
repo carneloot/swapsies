@@ -1,0 +1,55 @@
+name: Deploy site
+
+# Deploys the landing page in site/ to swapsies.carneloot.com. The extension's Build workflow is separate.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "src/**"
+      - "static/fonts/**"
+      - "assets/icon.svg"
+      - "package-lock.json"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swapsies-site-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+      # The page builds with the root install; site/ adds only Alchemy.
+      - run: npm ci
+      - run: npm ci
+        working-directory: site
+      - run: npx tsc -p site --noEmit
+
+      - name: Load secrets from 1Password
+        id: secrets
+        uses: 1password/load-secrets-action@v5
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: op://Secrets/swapsies/CLOUDFLARE_ACCOUNT_ID
+          CLOUDFLARE_API_TOKEN: op://Secrets/swapsies/CLOUDFLARE_API_TOKEN
+
+      - name: Deploy
+        working-directory: site
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.secrets.outputs.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ steps.secrets.outputs.CLOUDFLARE_API_TOKEN }}
+        run: npm run deploy -- --yes --no-input

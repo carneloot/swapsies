@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["chrome", "vite/client", "effect/ui/html/HtmlServerViteDocument"]
+  },
+  "include": ["src", "vite.config.ts", "alchemy.run.ts"]
+}

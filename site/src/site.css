@@ -1,0 +1,76 @@
+/* fff's Tailwind theme, as the extension's settings page uses it (src/ui/app.css), plus the
+   page script's own styles so the live demo looks exactly like Swapsies on a real page. */
+@import "../../src/fluid/tailwind.css";
+@import "../../src/content/content.css";
+@source "./";
+
+:root {
+  --fluid-accent: light-dark(#e0662b, #f08a50);
+}
+
+/* fff reserves a scrollbar gutter for the settings page's popups. It paints in the page's light
+   background beside the blue hero, and this page's popups never lock scrolling, so drop it. */
+html {
+  scrollbar-gutter: auto;
+}
+
+/* fff's primary button is dark on light; on the blue hero it turns white with blue text, and the
+   ghost button stays light. Outside the layers, so they win over the buttons' Tailwind classes. */
+.hero-actions [data-variant="primary"] {
+  --foreground: #fff;
+  --background: #1f4fb8;
+}
+.hero-actions [data-variant="ghost"] {
+  color: rgb(255 255 255 / 0.9);
+  --muted: rgb(255 255 255 / 0.14);
+}
+.hero-actions [data-variant="ghost"]:hover {
+  color: #fff;
+}
+
+@layer components {
+  .bg-brand {
+    background: radial-gradient(120% 90% at 100% 100%, #2257c9 0%, transparent 60%), #2f6fe4;
+  }
+
+  /* The demo reads like an article on a real site, in a serif face. */
+  .demo-article {
+    display: grid;
+    gap: 0.75em;
+    font: 17px/1.7 Georgia, "Times New Roman", serif;
+    text-wrap: pretty;
+  }
+  .demo-article p {
+    margin: 0;
+  }
+
+  .install-steps {
+    counter-reset: step;
+  }
+  .install-steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .install-steps li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .install-steps code {
+    font: 13px var(--font-mono, ui-monospace, monospace);
+    background: var(--muted);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+}

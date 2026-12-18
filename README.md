@@ -80,6 +80,7 @@ Swapsies runs a content script on every page you open, so most of the design kee
 | `static/` | Manifest, icons, and the product name and summary in `_locales/en/messages.json` |
 | `assets/` | Icon sources: `icon.svg` for 32, 48 and 128 px, the heavier `icon-16.svg` for 16 px, and the grey `icon-off` pair |
 | `test/` | Vitest suites for the engine, page script, settings and settings page |
+| `site/` | The landing page at swapsies.carneloot.com, and its Alchemy deploy |
 
 ## Run it locally
 
@@ -103,6 +104,29 @@ npx serve dist/test-page
 ```
 
 Open the root URL it prints. The page runs the real page script and engine against a short article, a live feed and a 400-row spec table, with buttons for each style and animation. Add `?rows=N` to change the table length, or `?style=` and `?animation=` to start with a given style and animation, as in `/?rows=50&style=sticker`. It also reports long tasks, so you can check that scanning never blocks the page.
+
+## Landing page
+
+[swapsies.carneloot.com](https://swapsies.carneloot.com) lives in `site/`. It's one Effect UI component with the fff components, the same setup as the settings page. The build prerenders it to static HTML, so the page shows before any script loads, and the browser then hydrates it for the live demo, which runs the real page script and engine on a sample article.
+
+```sh
+npm install                # the page uses the root install
+cd site
+npm install                # Alchemy, only needed to deploy
+npm run dev                # local server with the live demo
+npm run build              # prerendered site in site/dist
+npm run deploy             # build and deploy to Cloudflare
+```
+
+[Alchemy](https://alchemy.run) deploys `site/dist` as an assets-only Cloudflare Worker on the custom domain, as declared in [`site/alchemy.run.ts`](site/alchemy.run.ts). The extension's build and the Build workflow don't touch `site/`.
+
+Pushes to `main` that change the page deploy it through the [Deploy site](.github/workflows/deploy-site.yml) workflow, which you can also run by hand. The `production` environment needs the `OP_SERVICE_ACCOUNT_TOKEN` secret for a 1Password service account with access to:
+
+- Vault: `Secrets`
+- Item: `swapsies`
+- Fields: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+
+The Cloudflare token needs Workers Scripts edit access on the account, plus Workers Routes and DNS edit access on the `carneloot.com` zone. To deploy from your machine instead, run `npx alchemy profile edit --add Cloudflare` once in `site/` to sign in.
 
 ## Releases
 
