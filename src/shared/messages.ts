@@ -16,12 +16,14 @@ export function isConvertRequest(message: unknown): message is ConvertRequest {
 }
 
 /**
- * Sent by the page script when the number of values converted on its page changes.
- * The background worker shows it on the toolbar badge; an open toolbar menu shows it too.
+ * Sent by the page script when the number of values converted on its page changes, or the site turns on or off.
+ * The background worker shows the count on the toolbar badge and greys the icon while the site is off;
+ * an open toolbar menu shows the count too.
  */
 export interface CountReport {
   type: "swapsies/count";
   count: number;
+  off: boolean;
 }
 
 /** Sent by the toolbar menu to the page script, which answers with its current count. */
@@ -34,9 +36,9 @@ export function isCountReport(message: unknown): message is CountReport {
 /** Badge text fits about four characters. Zero shows no badge. */
 export const badgeText = (count: number): string => (count <= 0 ? "" : count < 1000 ? String(count) : `${Math.floor(count / 1000)}k+`);
 
-export function reportCount(count: number): void {
+export function reportCount(count: number, off: boolean): void {
   // Fails only when the extension was reloaded or removed; the page keeps working.
-  chrome.runtime.sendMessage({ type: "swapsies/count", count } satisfies CountReport).catch(() => {});
+  chrome.runtime.sendMessage({ type: "swapsies/count", count, off } satisfies CountReport).catch(() => {});
 }
 
 /**
