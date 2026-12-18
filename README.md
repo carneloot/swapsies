@@ -1,32 +1,116 @@
-# Swapsies
+<p align="center">
+  <img src="docs/banner.png" alt="Swapsies: 55 mph becomes 89 km/h, 9:00 AM PT becomes 18:00 CET, 72°F becomes 22 °C" width="100%">
+</p>
 
-A Chrome extension (Manifest V3) that converts times and units on the page in place. It swaps the value where it stands, marks it with a dotted underline, and shows the original when you tap it. You choose the time zones and units once in settings; there is no popup to type numbers into.
+**Every number, your units.** Swapsies is a Chrome extension that rewrites times and measurements on the page you're reading into your own time zone and units, right where they stand. "55 mph" becomes "88.5 km/h", "Saturday at 6:00 PM PT" becomes your local time, and a dotted underline marks each swap. Tap one to see your other time zones, then the original text.
 
-## Develop
+There's no popup to type numbers into. You pick your zones and units once, and Swapsies handles every site after that.
 
-```sh
-npm install
-npm run check   # typecheck, lint, tests, build
-npm run watch   # rebuild on change
+<p align="center">
+  <img src="docs/demo.gif" alt="An article about the Pacific Coast Highway. Miles, mph, feet and °F scramble into km, km/h, m and °C as the page loads. Tapping the event time cycles it through Amsterdam, Tokyo and the original Pacific time." width="840">
+</p>
+
+## What it does
+
+- **Converts in place:** times with a time zone, plus distance, speed, temperature, weight and volume.
+- **Tap to cycle:** each swapped time steps through up to five of your zones, then the original. Units flip back to the original.
+- **Stays out of the way:** it skips inputs, editable text, `code` and `pre` blocks, and copy and find-in-page still see the page's own text.
+- **Three styles and six animations:** Flip swaps the value in place (the default), Brackets and Sticker keep the original next to the conversion. Animations go from None and Fade to Roll, Scramble (the default), Squish and Board flip, and all respect `prefers-reduced-motion`.
+- **Per-site switch:** turn it off for a site in one click from the toolbar. The badge counts the swaps on the current tab, and the icon goes grey where Swapsies is off.
+- **Private:** no network requests, no accounts, no analytics. See [PRIVACY.md](PRIVACY.md).
+
+<table>
+  <tr>
+    <td><img src="docs/units.png" alt="A travel article with km, km/h, °C and m swapped in and underlined"></td>
+    <td><img src="docs/time-zones.png" alt="A launch week schedule with every session time shown in JST and CET"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/settings.png" alt="The settings page with a live preview, the time zone list and the units section"></td>
+    <td><img src="docs/toolbar-menu.png" alt="The toolbar menu with the site's on/off switch and the count of swapped values"></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/styles.png" alt="The same ingredient list in the Flip, Brackets and Sticker styles, above the six animation choices">
+</p>
+
+## Install it
+
+The Chrome Web Store listing is in review. Until it's live, install the build from GitHub:
+
+1. Download `swapsies-<version>.zip` from the [latest release](https://github.com/carneloot/swapsies/releases/latest) and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the unzipped folder (the one with `manifest.json` in it).
+4. Pin Swapsies to the toolbar, then open **Settings** from its menu to choose your zones and units.
+
+Swapsies needs Chrome 125 or later. Chrome won't update an unpacked extension for you, so repeat these steps with a new release's zip to upgrade.
+
+## How it's built
+
+Swapsies runs a content script on every page you open, so most of the design keeps that script small and the page fast. The conversion logic lives in the background service worker instead, and the page script sends it text in batches.
+
+```text
+ each tab                                       background service worker
+┌─────────────────────────┐      texts        ┌─────────────────────────┐
+│ page script, 13 KB      │ ────────────────▶ │ Engine (Effect service) │
+│ plain TypeScript        │                   │ times, zones and units  │
+│ scan → batch → render   │ ◀──────────────── │ settings read per batch │
+└─────────────────────────┘    conversions    └─────────────────────────┘
+             │                                             ▲
+             └────────── swap count, site on/off ──────────┘
+                    (worker sets the tab's badge and icon)
 ```
 
-The build uses Vite (with Rolldown and the Oxc minifier), configured in `vite.config.ts`, and compiles the Tailwind stylesheet for the settings page and toolbar menu; tests run on Vitest and linting on oxlint. Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked". Swapsies needs Chrome 125 or later.
+**The page script is plain TypeScript with no dependencies.** It's 13 KB (5 KB gzipped). It walks text nodes in idle time and skips any node without a digit. It converts an element only once it comes within 300 px of the viewport, so nothing shifts while you read. A `MutationObserver` picks up content added later, and every swap can be undone, which is how turning a site off restores the page. The build fails if the page script ever bundles Effect, the UI components or their libraries ([`vite.config.ts`](vite.config.ts)).
 
-To skip building, download the `swapsies-<version>` artifact from the latest [Build](../../actions/workflows/build.yml) run on main and unzip it. The same zip uploads to the Chrome Web Store as is.
+**The engine runs in the worker as an [Effect](https://effect.website) service.** `findConversions` in [`src/engine`](src/engine/index.ts) is plain and synchronous, so matching each text has no Effect overhead. The `Engine` service wraps it and gets its settings and clock from Effect layers. The worker reads settings on every batch, about 1 ms, so a settings change applies on the next scan without a cache to invalidate. Tests use the same `Engine` with fixed settings.
 
-To release, bump `version` in `static/manifest.json`, then push a matching tag such as `v0.2.0`. The Build workflow attaches `swapsies-0.2.0.zip` to a GitHub Release for that tag. A tag with a suffix, such as `v0.2.0-rc.1`, makes a prerelease.
-
-For a page to try the content script without installing it, run `node src/content/test-page/build.mjs` after `npm run build` and open `dist/test-page/index.html`. It accepts `?rows=N`, `?style=` and `?animation=`.
-
-## Layout
+**The settings page and toolbar menu use Effect UI** with [Fluid Functionalism](https://www.fluidfunctionalism.com) (fff) components and Tailwind. They load only when you open them, so they can be heavier than the page script.
 
 | Path | What it holds |
 |---|---|
-| `src/shared/` | The settings shape, defaults, storage helpers, and the `Conversion` type every part uses |
-| `src/engine/` | Finds and converts times and units in plain text. Uses Effect; runs only in the background worker |
-| `src/background/` | Service worker that answers the page script's conversion requests with the engine and shows each tab's count of converted values on the toolbar badge, with a grey icon on tabs whose site is off |
-| `src/content/` | Page scanning and the Flip display with its six animations. Plain TypeScript, no Effect, since it runs on every page |
-| `src/options/` | The settings page |
-| `src/popup/` | The toolbar menu with the per-site on/off switch and the page's count of converted values |
-| `static/` | Manifest, icons, and the product name in `_locales/en/messages.json` |
-| `assets/` | Icon sources: `icon.svg` for the 32, 48 and 128 px PNGs, and the heavier `icon-16.svg` for 16 px. The `icon-off` pair is the grey icon shown while a site is off |
+| `src/content/` | Page scanning, rendering and the six animations. No Effect, since it runs on every page |
+| `src/content/test-page/` | A standalone page that runs the real page script and engine without installing the extension |
+| `src/engine/` | Finds and converts times, zones and units in plain text. Runs only in the background worker |
+| `src/background/` | Service worker: answers conversion requests and sets each tab's badge count and icon |
+| `src/options/` | The settings page, with a live preview |
+| `src/popup/` | The toolbar menu with the per-site switch and the page's swap count |
+| `src/shared/` | Settings shape, defaults, storage helpers, messages and the `Conversion` type |
+| `src/fluid/` | The fff components, copied in under their MIT license |
+| `static/` | Manifest, icons, and the product name and summary in `_locales/en/messages.json` |
+| `assets/` | Icon sources: `icon.svg` for 32, 48 and 128 px, the heavier `icon-16.svg` for 16 px, and the grey `icon-off` pair |
+| `test/` | Vitest suites for the engine, page script, settings and settings page |
+
+## Run it locally
+
+You need Node.js (the LTS release) and Chrome 125 or later.
+
+```sh
+npm install
+npm run watch   # rebuild dist/ on every change
+npm run check   # typecheck, lint, test and build, as CI runs it
+```
+
+Load `dist/` with **Load unpacked** in `chrome://extensions`, then click the reload icon on the Swapsies card after each rebuild. The build uses Vite with Rolldown and the Oxc minifier, tests run on Vitest, and oxlint lints with warnings treated as errors.
+
+To work on the page script without the extension, build the test page and serve it:
+
+```sh
+npm run build
+node src/content/test-page/build.mjs
+npx serve dist/test-page
+```
+
+Open the root URL it prints. The page runs the real page script and engine against a short article, a live feed and a 400-row spec table, with buttons for each style and animation. Add `?rows=N` to change the table length, or `?style=` and `?animation=` to start with a given style and animation, as in `/?rows=50&style=sticker`. It also reports long tasks, so you can check that scanning never blocks the page.
+
+## Releases
+
+Every pull request, push to `main` and version tag runs the [Build](.github/workflows/build.yml) workflow, which runs `npm run check` and uploads `dist/` as a `swapsies-<version>` artifact. That zip loads unpacked and uploads to the Chrome Web Store as it is.
+
+To cut a release:
+
+1. Bump `version` in `static/manifest.json` and `package.json`.
+2. Merge to `main`, then push a matching tag, such as `v1.0.2`.
+3. The workflow builds `swapsies-1.0.2.zip` and attaches it to a new GitHub Release with generated notes.
+
+The workflow fails if the tag doesn't match the manifest version. A tag with a suffix, such as `v1.1.0-rc.1`, publishes a prerelease. Uploading the zip to the Chrome Web Store is still a manual step.
