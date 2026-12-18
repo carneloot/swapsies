@@ -165,27 +165,38 @@ describe("content script", () => {
     expect(p.querySelectorAll(".swapsies")).toHaveLength(1);
   });
 
-  it("reports the converted count for the badge once per burst, and only when it changes", async () => {
+  it("reports the converted count and whether the site is off, once per burst and only when either changes", async () => {
     const reported = async () => {
       await new Promise((r) => setTimeout(r, REPORT_MS + 50));
-      return report.mock.calls.map((c) => c[0]);
+      return report.mock.calls;
     };
     // 200 nodes go out in three batches, but the badge hears only the total.
     await start(Array.from({ length: 200 }, (_, i) => `<p>${i} mi</p>`).join("") + "<p id=p>Only 5 mi left.</p>");
-    expect(await reported()).toEqual([201]);
+    expect(await reported()).toEqual([[201, false]]);
 
     document.getElementById("p")!.remove();
-    expect(await reported()).toEqual([201, 200]);
+    expect(await reported()).toEqual([[201, false], [200, false]]);
 
     // Restyling converts the same values again: nothing new to report.
     push(settings({ style: "brackets" }));
-    expect(await reported()).toEqual([201, 200]);
+    expect(await reported()).toEqual([[201, false], [200, false]]);
 
+    // A parent domain's entry turns this site off.
     push(settings({ skipSites: ["example.com"] }));
-    expect(await reported()).toEqual([201, 200, 0]);
+    expect(await reported()).toEqual([[201, false], [200, false], [0, true]]);
   });
 
-  it("sends nothing for a page with nothing to convert", async () => {
+  it("reports a site that is off even with nothing converted, and when it turns back on", async () => {
+    await start("<p>No numbers here.</p>", settings({ skipSites: ["news.example.com"] }));
+    await new Promise((r) => setTimeout(r, REPORT_MS + 50));
+    expect(report.mock.calls).toEqual([[0, true]]);
+
+    push(settings({ skipSites: [] }));
+    await new Promise((r) => setTimeout(r, REPORT_MS + 50));
+    expect(report.mock.calls).toEqual([[0, true], [0, false]]);
+  });
+
+  it("sends nothing for a page that is on with nothing to convert", async () => {
     await start("<p>No numbers here.</p>");
     await new Promise((r) => setTimeout(r, REPORT_MS + 50));
     expect(report).not.toHaveBeenCalled();

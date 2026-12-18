@@ -8,8 +8,8 @@ export interface Deps {
   watchSettings: (callback: (settings: Settings) => void) => () => void;
   find: Find;
   isSiteSkipped: (hostname: string, skipSites: readonly string[]) => boolean;
-  /** Tells the background worker how many values are converted, for the toolbar badge. */
-  report: (count: number) => void;
+  /** Tells the background worker how many values are converted and whether the site is off, for the toolbar badge and icon. */
+  report: (count: number, off: boolean) => void;
 }
 
 /** Counts reach the badge at most this often, so a page converting in many batches sends few messages. */
@@ -25,21 +25,25 @@ const renderKey = (s: Settings) => JSON.stringify([s.timeZones, s.use12Hour, s.u
 export async function runSwapsies(deps: Deps): Promise<{ scanner: () => Scanner | null; resend: () => void }> {
   let scanner: Scanner | null = null;
   let current: Settings | null = null;
-  // Chrome starts each page with no badge, so a page with nothing converted never sends a message.
-  let sent = 0;
+  let off = false;
+  // Chrome starts each page with no badge and the colour icon, so a page that is on with nothing converted never sends a message.
+  let sent = { count: 0, off: false };
   let timer: ReturnType<typeof setTimeout> | undefined;
   const countChanged = () => {
     timer ??= setTimeout(() => {
       timer = undefined;
       const count = scanner?.count ?? 0;
-      if (count !== sent) deps.report((sent = count));
+      if (count === sent.count && off === sent.off) return;
+      sent = { count, off };
+      deps.report(count, off);
     }, REPORT_MS);
   };
 
   const apply = (next: Settings) => {
     const prev = current;
     current = next;
-    if (deps.isSiteSkipped(deps.hostname, next.skipSites)) {
+    off = deps.isSiteSkipped(deps.hostname, next.skipSites);
+    if (off) {
       scanner?.stop();
       scanner = null;
       return countChanged();
@@ -55,9 +59,9 @@ export async function runSwapsies(deps: Deps): Promise<{ scanner: () => Scanner 
   deps.watchSettings(apply);
   return {
     scanner: () => scanner,
-    // Chrome clears the badge when the tab shows this page again, as after back/forward.
+    // Chrome clears the badge and icon when the tab shows this page again, as after back/forward.
     resend: () => {
-      sent = 0;
+      sent = { count: 0, off: false };
       countChanged();
     },
   };

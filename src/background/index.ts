@@ -13,12 +13,20 @@ const runtime = ManagedRuntime.make(Engine.layer.pipe(Layer.provide(LiveSettings
 chrome.action.setBadgeBackgroundColor({ color: "#c2410c" });
 chrome.action.setBadgeTextColor({ color: "#ffffff" });
 
+// Rooted paths: Chrome resolves setIcon paths against this worker's folder, not the extension root.
+const icons = (prefix: string) => ({ 16: `/icons/${prefix}16.png`, 32: `/icons/${prefix}32.png`, 48: `/icons/${prefix}48.png`, 128: `/icons/${prefix}128.png` });
+const ON_ICONS = icons("");
+const OFF_ICONS = icons("off-");
+
 // Listeners must be registered synchronously at startup so Chrome can wake the worker for them.
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (isCountReport(message)) {
-    // Per-tab text resets when the tab loads another page, so a stale count never carries over.
+    // Per-tab text and icon reset when the tab loads another page, so a stale count or grey icon never carries over.
     const tabId = sender.tab?.id;
-    if (tabId !== undefined && tabId >= 0) chrome.action.setBadgeText({ tabId, text: badgeText(message.count) }).catch(() => {});
+    if (tabId !== undefined && tabId >= 0) {
+      chrome.action.setBadgeText({ tabId, text: badgeText(message.count) }).catch(() => {});
+      chrome.action.setIcon({ tabId, path: message.off ? OFF_ICONS : ON_ICONS }).catch(() => {});
+    }
     return false;
   }
   if (!isConvertRequest(message)) return false;
