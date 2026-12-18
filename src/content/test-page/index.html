@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Swapsies test page</title>
+    <link rel="stylesheet" href="content.css" />
+    <style>
+      body { margin: 0; font: 15px/1.7 Georgia, "Times New Roman", serif; color: #1c1917; background: #fafaf9; }
+      .bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; background: #fff; border-bottom: 1px solid #e7e5e4; font: 12px/1.4 system-ui, sans-serif; }
+      .seg { display: inline-flex; padding: 2px; border-radius: 8px; background: #f5f5f4; }
+      .seg button, .btn { font: inherit; border: 0; background: none; padding: 3px 10px; border-radius: 6px; cursor: pointer; color: #57534e; }
+      .seg button[aria-pressed="true"] { background: #fff; color: #1c1917; box-shadow: 0 0 0 1px #e7e5e4; }
+      .btn { box-shadow: 0 0 0 1px #e7e5e4; background: #fff; }
+      #stats { color: #78716c; font-variant-numeric: tabular-nums; }
+      main { max-width: 680px; margin: 0 auto; padding: 16px 20px 80px; }
+      h1, h2 { font: 500 20px/1.3 system-ui, sans-serif; margin: 20px 0 8px; }
+      h2 { font-size: 16px; }
+      table { border-collapse: collapse; width: 100%; font: 13px/1.5 system-ui, sans-serif; }
+      td { padding: 6px 8px 6px 0; border-bottom: 1px solid #e7e5e4; vertical-align: top; }
+      td:first-child { color: #78716c; width: 45%; }
+      pre, code { font: 12px ui-monospace, monospace; background: #f5f5f4; }
+      a { color: #2563eb; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="seg" id="style"><button data-value="flip">Flip</button><button data-value="brackets">Brackets</button><button data-value="sticker">Sticker</button></div>
+      <div class="seg" id="animation"><button data-value="none">None</button><button data-value="fade">Fade</button><button data-value="roll">Roll</button><button data-value="scramble">Scramble</button><button data-value="squish">Squish</button><button data-value="board">Board flip</button></div>
+      <label><input type="checkbox" id="skip" /> Skip this site</label>
+      <span id="stats"></span>
+    </div>
+    <main id="article">
+      <h1>Driving the Pacific Coast Highway in winter</h1>
+      <p>The full route runs 655 miles from Dana Point to Leggett. Most of it is two lanes with a 55 mph limit, and the Bixby Bridge deck sits 260 feet above the creek.</p>
+      <p>December days stay mild, around 64°F in Big Sur, and a 14-gallon tank gets you from Monterey to San Simeon and back. Our live Q&amp;A with the road crew starts Saturday at 6:00 PM PT.</p>
+      <p>Values inside a link stay part of the link: <a href="#">see the 12 mi bypass</a>.</p>
+
+      <h2>Left alone</h2>
+      <p><input value="Typed: 5 mi" /> <textarea rows="1">Typed: 5 mi</textarea></p>
+      <div contenteditable="true" style="border: 1px dashed #d6d3d1; padding: 4px">Editable: 5 mi at 70 mph</div>
+      <pre>const limitMph = "55 mph"; // code block: 5 mi</pre>
+      <p>Inline <code>5 mi</code> and <kbd>10 lb</kbd> stay as written.</p>
+
+      <h2>Live feed</h2>
+      <p><button class="btn" id="more" type="button">Add a feed item</button></p>
+      <div id="feed"></div>
+
+      <h2>Spec sheet (long table)</h2>
+      <table><tbody id="rows"></tbody></table>
+    </main>
+    <script src="page.js"></script>
+  </body>
+</html>

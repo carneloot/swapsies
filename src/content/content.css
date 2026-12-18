@@ -1,1 +1,124 @@
-/* Owned by the page scanning thread. Prefix every class with "swapsies-" so page styles cannot collide. */
+/* Swapsies content styles. Every class starts with "swapsies-" so page styles cannot collide. */
+
+.swapsies {
+  --swapsies-accent: oklch(0.646 0.222 41.116);
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+}
+
+/* The text that changes and animates. */
+.swapsies-face {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Flip: the converted value replaces the original in place. */
+.swapsies-flip {
+  display: inline-block;
+  line-height: 1.3;
+  vertical-align: baseline;
+  border-bottom: 1px dotted transparent;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.swapsies-flip.swapsies-converted {
+  border-bottom-color: var(--swapsies-accent);
+}
+.swapsies-flip:focus-visible,
+.swapsies-chip:focus-visible {
+  outline: 2px solid var(--swapsies-accent);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+.swapsies-clip {
+  display: inline-block;
+  user-select: none;
+}
+/* Roll clips its odometer motion; clip-path keeps the baseline, where overflow would shift it. */
+.swapsies-roll {
+  clip-path: inset(0 -2px);
+}
+/* The page's own text stays in the DOM for copy and find-in-page, out of sight. */
+.swapsies-original {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Brackets: the conversion follows the original, like Everything Metric. */
+.swapsies-note {
+  display: inline-block;
+  margin-left: 2px;
+  color: color-mix(in oklab, currentColor 62%, transparent);
+  font-size: 0.86em;
+  user-select: none;
+}
+
+/* Sticker: a chip after the original. */
+.swapsies-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 2px 0 4px;
+  padding: 0 7px 0 5px;
+  border-radius: 9px;
+  vertical-align: 1px;
+  white-space: nowrap;
+  font: 500 12px/18px system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in oklab, var(--swapsies-accent) 16%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--swapsies-accent) 35%, transparent);
+  user-select: none;
+}
+.swapsies-chip[role="button"] {
+  cursor: pointer;
+}
+.swapsies-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  fill: none;
+  stroke: var(--swapsies-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.swapsies-plus {
+  font-size: 10px;
+  opacity: 0.62;
+}
+.swapsies-pop {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 2147483647;
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: Canvas;
+  color: CanvasText;
+  font-weight: 400;
+  text-align: left;
+  box-shadow: 0 0 0 1px color-mix(in oklab, CanvasText 15%, transparent), 0 4px 12px -4px rgb(0 0 0 / 0.16);
+  animation: swapsies-rise 160ms ease-out both;
+}
+.swapsies-pop[hidden] {
+  display: none;
+}
+@keyframes swapsies-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swapsies-pop {
+    animation: none;
+  }
+}

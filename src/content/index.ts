@@ -1,13 +1,12 @@
 import { requestConversions } from "../shared/messages";
 import { isSiteSkipped, loadSettings, watchSettings } from "../shared/settings";
+import { runSwapsies } from "./run";
 
-// Owned by the page scanning thread. This stub only proves the wiring: it loads
-// settings, honors the skip list, and asks the background engine to convert the body text.
-async function main() {
-  const settings = await loadSettings();
-  if (isSiteSkipped(location.hostname, settings.skipSites)) return;
-  await requestConversions([document.body.innerText]);
-  watchSettings(() => {});
-}
-
-main();
+runSwapsies({
+  root: document.body,
+  hostname: location.hostname,
+  loadSettings,
+  watchSettings,
+  find: requestConversions,
+  isSiteSkipped,
+});
