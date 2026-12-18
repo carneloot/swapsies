@@ -88,7 +88,8 @@ You need Node.js (the LTS release) and Chrome 125 or later.
 ```sh
 npm install
 npm run watch   # rebuild dist/ on every change
-npm run check   # typecheck, lint, test and build, as CI runs it
+npm run check   # typecheck, lint and test
+npm run verify  # check, then build, as CI runs it
 ```
 
 Load `dist/` with **Load unpacked** in `chrome://extensions`, then click the reload icon on the Swapsies card after each rebuild. The build uses Vite with Rolldown and the Oxc minifier, tests run on Vitest, and oxlint lints with warnings treated as errors.
@@ -105,7 +106,7 @@ Open the root URL it prints. The page runs the real page script and engine again
 
 ## Releases
 
-Every pull request, push to `main` and version tag runs the [Build](.github/workflows/build.yml) workflow, which runs `npm run check` and uploads `dist/` as a `swapsies-<version>` artifact. That zip loads unpacked and uploads to the Chrome Web Store as it is.
+Every pull request, push to `main` and version tag runs the [Build](.github/workflows/build.yml) workflow, which runs `npm run check`, then `npm run build`, and uploads `dist/` as a `swapsies-<version>` artifact. That zip loads unpacked and uploads to the Chrome Web Store as it is.
 
 To cut a release:
 

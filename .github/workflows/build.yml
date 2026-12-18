@@ -19,6 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run build
       - id: version
         run: echo "version=$(jq -r .version dist/manifest.json)" >> "$GITHUB_OUTPUT"
       # GitHub zips dist/ on upload, so the downloaded swapsies-<version>.zip has
