@@ -17,6 +17,7 @@ There's no popup to type numbers into. You pick your zones and units once, and S
 - **Stays out of the way:** it skips inputs, editable text, `code` and `pre` blocks, and copy and find-in-page still see the page's own text.
 - **Three styles and six animations:** Flip swaps the value in place (the default), Brackets and Sticker keep the original next to the conversion. Animations go from None and Fade to Roll, Scramble (the default), Squish and Board flip, and all respect `prefers-reduced-motion`.
 - **Per-site switch:** turn it off for a site in one click from the toolbar. The badge counts the swaps on the current tab, and the icon goes grey where Swapsies is off.
+- **Pages can opt out:** a page with `<meta name="swapsies" content="off">` stays as written, whatever the toolbar switch says. The Swapsies site uses it so its live demo runs alone.
 - **Private:** no network requests, no accounts, no analytics. See [PRIVACY.md](PRIVACY.md).
 
 <table>

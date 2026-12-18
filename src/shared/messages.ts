@@ -26,8 +26,11 @@ export interface CountReport {
   off: boolean;
 }
 
-/** Sent by the toolbar menu to the page script, which answers with its current count. */
+/** Sent by the toolbar menu to the page script, which answers with its current count, or `OPTED_OUT`. */
 export const COUNT_REQUEST = "swapsies/get-count";
+
+/** The answer to `COUNT_REQUEST` from a page that turns Swapsies off itself (see `pageOptsOut`). */
+export const OPTED_OUT = "swapsies/opted-out";
 
 export function isCountReport(message: unknown): message is CountReport {
   return typeof message === "object" && message !== null && (message as CountReport).type === "swapsies/count";

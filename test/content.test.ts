@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { DEFAULT_SETTINGS, isSiteSkipped } from "../src/shared/settings";
 import type { Conversion, Settings } from "../src/shared/types";
-import { REPORT_MS, runSwapsies } from "../src/content/run";
+import { pageOptsOut, REPORT_MS, runSwapsies } from "../src/content/run";
 import { badgeText } from "../src/shared/messages";
 import type { Find, Scanner } from "../src/content/scanner";
 
@@ -200,6 +200,18 @@ describe("content script", () => {
     await start("<p>No numbers here.</p>");
     await new Promise((r) => setTimeout(r, REPORT_MS + 50));
     expect(report).not.toHaveBeenCalled();
+  });
+});
+
+describe("page opt-out", () => {
+  const optsOut = (head: string) => pageOptsOut(new DOMParser().parseFromString(`<head>${head}</head><p>55 mi</p>`, "text/html"));
+
+  it("turns off only for a swapsies meta tag that says off", () => {
+    expect(optsOut('<meta name="swapsies" content="off">')).toBe(true);
+    expect(optsOut('<meta name="Swapsies" content=" OFF ">')).toBe(true);
+    expect(optsOut('<meta name="swapsies" content="on">')).toBe(false);
+    expect(optsOut('<meta name="robots" content="off">')).toBe(false);
+    expect(optsOut("")).toBe(false);
   });
 });
 

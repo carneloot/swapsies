@@ -5,6 +5,7 @@ import * as Subscription from "effect/ui/Subscription";
 import * as UiSchema from "effect/ui/UiSchema";
 import * as BrowserHost from "effect/ui/html/BrowserHost";
 import * as Html from "effect/ui/html/Html";
+import { OPTED_OUT } from "../shared/messages";
 import { SettingsSchema } from "../shared/schema";
 import { normalizeHost } from "../shared/settings";
 import { Browser, SettingsStore } from "../options/store";
@@ -15,6 +16,7 @@ import { Switch } from "../fluid/components/switch";
 const PopupMessage = UiSchema.TaggedEnum({
   LoadedTab: { tabId: Schema.NullOr(Schema.Number), host: Schema.NullOr(Schema.String), settings: SettingsSchema },
   CountedSwaps: { count: Schema.Number },
+  OptedOut: {},
   ChangedSettings: { settings: SettingsSchema },
   ToggledSite: { checked: Schema.Boolean },
   ClickedSettings: {},
@@ -87,7 +89,7 @@ const swapCounts = (tabId: number) =>
   Stream.unwrap(
     Effect.gen(function* () {
       const browser = yield* Browser;
-      return browser.swapCounts(tabId).pipe(Stream.map((count) => PopupMessage.CountedSwaps({ count })));
+      return browser.swapCounts(tabId).pipe(Stream.map((count) => (count === OPTED_OUT ? PopupMessage.OptedOut() : PopupMessage.CountedSwaps({ count }))));
     }),
   );
 
@@ -99,15 +101,18 @@ const Popup = Html.component({
     host: Schema.NullOr(Schema.String),
     /** Values converted on the tab's page now. */
     count: Schema.Number,
+    /** The page turns Swapsies off itself, so the site switch has no effect there. */
+    optedOut: Schema.Boolean,
     skipSites: Schema.Array(Schema.String),
     error: Schema.String,
   }),
   message: PopupMessage,
 }).make({
-  init: ($) => $.set({ loaded: false, tabId: null, host: null, count: 0, skipSites: [], error: "" }).run(LoadTab.make()),
+  init: ($) => $.set({ loaded: false, tabId: null, host: null, count: 0, optedOut: false, skipSites: [], error: "" }).run(LoadTab.make()),
   update: {
     LoadedTab: ($, { tabId, host, settings }) => $.evolve({ loaded: true, tabId, host, skipSites: settings.skipSites }),
     CountedSwaps: ($, { count }) => $.evolve({ count }),
+    OptedOut: ($) => $.evolve({ optedOut: true }),
     ChangedSettings: ($, { settings }) => $.evolve({ skipSites: settings.skipSites }),
     ToggledSite: ($, { checked }) => {
       const host = $.model.host;
@@ -138,7 +143,12 @@ const Popup = Html.component({
       h.div.class("grid gap-1 border-y border-border py-2").children(
         !model.loaded
           ? h.p.class(noteClass).children("\u00a0")
-          : model.host
+          : model.host && model.optedOut
+            ? [
+                h.p.class("m-0 font-mono").children(model.host),
+                h.p.class(noteClass).children(`This page turns ${appName} off.`),
+              ]
+            : model.host
             ? [
                 Switch(h, {
                   id: "site",
