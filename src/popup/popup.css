@@ -1,1 +1,85 @@
-/* Owned by the settings thread. */
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --foreground: #18181b;
+  --muted: #e4e4e8;
+  --muted-foreground: #6b6b74;
+  --border: #e3e3e7;
+  --accent: #e0662b;
+  --link: #2f6fe4;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1b1b1e;
+    --foreground: #ececef;
+    --muted: #3a3a40;
+    --muted-foreground: #9c9ca6;
+    --border: #323237;
+    --accent: #f08a50;
+    --link: #7aa7ff;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 260px;
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+main { padding: 10px 12px 8px; display: grid; gap: 8px; }
+.top { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+
+.site { display: grid; gap: 4px; padding: 8px 0; border-block: 1px solid var(--border); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; min-height: 28px; }
+.host { font-family: var(--font-mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+
+.switch {
+  appearance: none;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--muted);
+  position: relative;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform 150ms ease-out;
+}
+.switch[data-checked] { background: var(--accent); }
+.switch[data-checked] .thumb { transform: translateX(14px); }
+.err { color: #c2413a; }
+@media (prefers-color-scheme: dark) { .err { color: #ff8a80; } }
+
+.link {
+  justify-self: start;
+  font: inherit;
+  font-size: 12px;
+  color: var(--link);
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+}
+@media (hover: hover) { .link:hover { text-decoration: underline; } }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .switch, .thumb { transition: none; }
+}
