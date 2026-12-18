@@ -1,6 +1,6 @@
 // Background service worker: runs the engine for the page script.
-import { Effect } from "effect";
-import { findConversions } from "../engine";
+import { Effect, Layer, ManagedRuntime } from "effect";
+import { Engine, EngineSettings } from "../engine";
 import { isConvertRequest, type ConvertResponse } from "../shared/messages";
 import { loadSettings, watchSettings } from "../shared/settings";
 
@@ -8,16 +8,13 @@ import { loadSettings, watchSettings } from "../shared/settings";
 let settings = loadSettings();
 watchSettings((next) => (settings = Promise.resolve(next)));
 
-const convert = Effect.fn("Background.convert")(function* (texts: readonly string[]) {
-  const current = yield* Effect.promise(() => settings);
-  const now = new Date();
-  return texts.map((text) => findConversions(text, current, now));
-});
+const LiveSettings = Layer.succeed(EngineSettings, EngineSettings.of({ get: Effect.promise(() => settings) }));
+const runtime = ManagedRuntime.make(Engine.layer.pipe(Layer.provide(LiveSettings)));
 
 // Listeners must be registered synchronously at startup so Chrome can wake the worker for them.
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!isConvertRequest(message)) return false;
-  Effect.runPromise(convert(message.texts)).then(
+  runtime.runPromise(Effect.flatMap(Engine, (engine) => engine.convert(message.texts))).then(
     (results) => sendResponse({ ok: true, results } satisfies ConvertResponse),
     (error) => sendResponse({ ok: false, error: String(error) } satisfies ConvertResponse),
   );

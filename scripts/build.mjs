@@ -21,7 +21,7 @@ const options = {
   bundle: true,
   minify: true,
   format: "iife",
-  target: "chrome120",
+  target: "chrome125",
   logLevel: "info",
 };
 
