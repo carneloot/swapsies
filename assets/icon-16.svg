@@ -1,0 +1,8 @@
+<!-- Swapsies icon for 16 px: icon.svg with a heavier S and a full-bleed tile, so both halves stay legible. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" rx="28" fill="#2f6fe4"/>
+  <path d="M83.94 32.7 A22 22 0 1 0 64 64" fill="none" stroke="#fff" stroke-width="22"/>
+  <path d="M64 64 A22 22 0 1 1 44.06 95.3" fill="none" stroke="#e0662b" stroke-width="22"/>
+  <polygon points="93.17,52.51 64.76,37.84 100.2,21.31" fill="#fff" stroke="#fff" stroke-width="4.6" stroke-linejoin="round"/>
+  <polygon points="34.83,75.49 63.24,90.16 27.8,106.69" fill="#e0662b" stroke="#e0662b" stroke-width="4.6" stroke-linejoin="round"/>
+</svg>

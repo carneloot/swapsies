@@ -111,7 +111,7 @@ const Popup = Html.component({
         ? "Off on this site."
         : `Off because ${normalizeHost(by)} is skipped. Turning it on removes that.`;
     return h.main(
-      h.header.class("top").children(h.img.attrs({ src: "../icons/16.png", alt: "", width: "16", height: "16" }), h.span(appName)),
+      h.header.class("top").children(h.img.attrs({ src: "../icons/32.png", alt: "", width: "16", height: "16" }), h.span(appName)),
       !model.loaded
         ? h.div.class("site").children(h.p.class("note").children(" "))
         : model.host
