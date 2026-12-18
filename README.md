@@ -10,7 +10,9 @@ npm run check   # typecheck, tests, build
 npm run watch   # rebuild on change
 ```
 
-Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked".
+Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked". Swapsies needs Chrome 125 or later.
+
+For a page to try the content script without installing it, run `node src/content/test-page/build.mjs` after `npm run build` and open `dist/test-page/index.html`. It accepts `?rows=N`, `?style=` and `?animation=`.
 
 ## Layout
 

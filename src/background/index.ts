@@ -2,13 +2,11 @@
 import { Effect, Layer, ManagedRuntime } from "effect";
 import { Engine, EngineSettings } from "../engine";
 import { isConvertRequest, type ConvertResponse } from "../shared/messages";
-import { loadSettings, watchSettings } from "../shared/settings";
+import { loadSettings } from "../shared/settings";
 
-// Cache settings for the worker's lifetime instead of reading storage on every batch.
-let settings = loadSettings();
-watchSettings((next) => (settings = Promise.resolve(next)));
-
-const LiveSettings = Layer.succeed(EngineSettings, EngineSettings.of({ get: Effect.promise(() => settings) }));
+// Reads storage on every batch (about 1 ms) rather than caching it: a cache updated by
+// storage.onChanged can lag the page's own re-scan after a settings change.
+const LiveSettings = Layer.succeed(EngineSettings, EngineSettings.of({ get: Effect.promise(loadSettings) }));
 const runtime = ManagedRuntime.make(Engine.layer.pipe(Layer.provide(LiveSettings)));
 
 // Listeners must be registered synchronously at startup so Chrome can wake the worker for them.
