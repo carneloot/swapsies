@@ -18,6 +18,7 @@ const options = {
   },
   outdir: "dist",
   bundle: true,
+  minify: true,
   format: "iife",
   target: "chrome120",
   logLevel: "info",
@@ -26,5 +27,8 @@ const options = {
 if (watch) {
   await (await esbuild.context(options)).watch();
 } else {
-  await esbuild.build(options);
+  const { metafile } = await esbuild.build({ ...options, metafile: true });
+  // The content script runs on every page, so it must not bundle the Effect runtime.
+  const leaked = Object.keys(metafile.outputs["dist/content/content.js"].inputs).filter((f) => f.includes("node_modules/effect/"));
+  if (leaked.length) throw new Error(`content script bundles effect via ${leaked[0]}`);
 }

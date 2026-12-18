@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { Schema } from "effect";
+import { SettingsSchema } from "../src/shared/schema";
 import { DEFAULT_SETTINGS, isSiteSkipped, withDefaults } from "../src/shared/settings";
+
+describe("SettingsSchema", () => {
+  const isValid = Schema.is(SettingsSchema);
+
+  it("accepts the defaults and rejects values the UI cannot show", () => {
+    expect(isValid(DEFAULT_SETTINGS)).toBe(true);
+    expect(isValid({ ...DEFAULT_SETTINGS, animation: "spin" })).toBe(false);
+    expect(isValid({ ...DEFAULT_SETTINGS, units: { ...DEFAULT_SETTINGS.units, speed: "mph" } })).toBe(false);
+    expect(isValid({ ...DEFAULT_SETTINGS, timeZones: ["UTC", "UTC", "UTC", "UTC", "UTC", "UTC"] })).toBe(false);
+  });
+});
 
 describe("withDefaults", () => {
   it("keeps stored choices and fills new fields", () => {

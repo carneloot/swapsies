@@ -61,7 +61,7 @@ export function normalizeHost(input: string): string {
 }
 
 /** True when the hostname is a skipped site or a subdomain of one. */
-export function isSiteSkipped(hostname: string, skipSites: string[]): boolean {
+export function isSiteSkipped(hostname: string, skipSites: readonly string[]): boolean {
   const host = normalizeHost(hostname);
   return skipSites.some((site) => {
     const skip = normalizeHost(site);
