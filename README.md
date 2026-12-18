@@ -1,0 +1,24 @@
+# Swapsies
+
+A Chrome extension (Manifest V3) that converts times and units on the page in place. It swaps the value where it stands, marks it with a dotted underline, and shows the original when you tap it. You choose the time zones and units once in settings; there is no popup to type numbers into.
+
+## Develop
+
+```sh
+npm install
+npm run check   # typecheck, tests, build
+npm run watch   # rebuild on change
+```
+
+Load `dist/` in `chrome://extensions` with Developer mode on and "Load unpacked".
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `src/shared/` | The settings shape, defaults, storage helpers, and the `Conversion` type every part uses |
+| `src/engine/` | `findConversions(text, settings, now)`: finds and converts times and units in plain text |
+| `src/content/` | Page scanning and the Flip display with its six animations |
+| `src/options/` | The settings page |
+| `src/popup/` | The toolbar menu with the per-site on/off switch |
+| `static/` | Manifest, icons, and the product name in `_locales/en/messages.json` |

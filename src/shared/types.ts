@@ -1,0 +1,45 @@
+// Shared contract between the engine, the content script, and the settings UI.
+// The integrator owns this file; propose changes instead of editing it in a part branch.
+
+export type Kind = "time" | "distance" | "speed" | "temperature" | "weight" | "volume";
+
+export type UnitKind = Exclude<Kind, "time">;
+
+/** Target unit per kind of measurement. "off" disables that kind. */
+export interface UnitTargets {
+  distance: "off" | "km" | "m";
+  speed: "off" | "km/h" | "m/s";
+  temperature: "off" | "°C";
+  weight: "off" | "kg";
+  volume: "off" | "L" | "mL";
+}
+
+export type Style = "flip" | "brackets" | "sticker";
+
+export type Animation = "none" | "fade" | "roll" | "scramble" | "squish" | "board";
+
+export interface Settings {
+  /** IANA zone names, in the user's chosen order. At most 5. Empty disables time conversion. */
+  timeZones: string[];
+  /** Show converted times as 12-hour clock ("3:30 PM") instead of 24-hour ("15:30"). */
+  use12Hour: boolean;
+  units: UnitTargets;
+  style: Style;
+  animation: Animation;
+  /** Hostnames where the extension does nothing. A hostname also matches its subdomains. */
+  skipSites: string[];
+}
+
+/** One match found by the engine in a plain text string. */
+export interface Conversion {
+  /** UTF-16 offsets into the input text: text.slice(start, end) === original. */
+  start: number;
+  end: number;
+  kind: Kind;
+  /** The exact matched source text. */
+  original: string;
+  /** Display text for the first target (first time zone, or the target unit). */
+  converted: string;
+  /** Display text for the other time zones, in settings order. Empty for units. */
+  alternates: string[];
+}

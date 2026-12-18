@@ -1,0 +1,9 @@
+{
+  "appName": {
+    "message": "Swapsies",
+    "description": "Product name. The manifest and UI read it via chrome.i18n."
+  },
+  "appDescription": {
+    "message": "Converts times and units on the page in place, automatically."
+  }
+}
