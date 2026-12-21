@@ -37,14 +37,19 @@ There's no popup to type numbers into. You pick your zones and units once, and S
 
 ## Install it
 
-The Chrome Web Store listing is in review. Until it's live, install the build from GitHub:
+[**Add Swapsies to Chrome**](https://chromewebstore.google.com/detail/swapsies/dbgongeddfegljbibacipghjfpegmbgd) from the Chrome Web Store. Chrome keeps it up to date. Then pin Swapsies to the toolbar and open **Settings** from its menu to choose your zones and units.
+
+Swapsies needs Chrome 125 or later.
+
+### Install the zip instead
+
+Each [GitHub release](https://github.com/carneloot/swapsies/releases/latest) also comes as a zip you can load unpacked:
 
 1. Download `swapsies-<version>.zip` from the [latest release](https://github.com/carneloot/swapsies/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the unzipped folder (the one with `manifest.json` in it).
-4. Pin Swapsies to the toolbar, then open **Settings** from its menu to choose your zones and units.
 
-Swapsies needs Chrome 125 or later. Chrome won't update an unpacked extension for you, so repeat these steps with a new release's zip to upgrade.
+Chrome won't update an unpacked extension for you, so repeat these steps with a new release's zip to upgrade.
 
 ## How it's built
 

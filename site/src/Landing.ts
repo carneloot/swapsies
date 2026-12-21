@@ -23,6 +23,7 @@ export const SiteRoute = Route.union({
 
 const REPO = "https://github.com/carneloot/swapsies";
 const RELEASE = `${REPO}/releases/latest`;
+const STORE = "https://chromewebstore.google.com/detail/swapsies/dbgongeddfegljbibacipghjfpegmbgd";
 const PRIVACY = `${REPO}/blob/main/PRIVACY.md`;
 
 /** Zones the demo offers. The visitor's own zone joins the list once the page runs in their browser. */
@@ -257,10 +258,10 @@ export const Landing = Html.component({
               "Swapsies is a Chrome extension that rewrites times and measurements on any page into your time zone and units, right where they stand. Tap one to see the original.",
             ),
             h.div.class("hero-actions flex flex-wrap items-center gap-2").children(
-              LinkButton(h, RELEASE, "Download for Chrome", "primary"),
+              LinkButton(h, STORE, "Add to Chrome", "primary"),
               LinkButton(h, REPO, "View on GitHub", "ghost"),
             ),
-            h.p.class("m-0 text-[13px] text-white/70").children("Free and open source. Coming soon to the Chrome Web Store."),
+            h.p.class("m-0 text-[13px] text-white/70").children("Free and open source, on the Chrome Web Store."),
           ),
           demo,
         ),
@@ -303,15 +304,26 @@ export const Landing = Html.component({
           h.div.class("grid content-start gap-3").children(
             h.h2.class("m-0 text-[28px] leading-tight font-semibold tracking-[-0.02em]").attr("id", "h-install").children("Install it"),
             h.p.class("m-0 text-[15px] leading-[1.6] text-muted-foreground").children(
-              "The Chrome Web Store listing is in review. Until it's live, install the build from GitHub. Swapsies needs Chrome 125 or later.",
+              "Add Swapsies from the Chrome Web Store, and Chrome keeps it up to date. It needs Chrome 125 or later.",
             ),
-            h.div.class("pt-2").children(LinkButton(h, RELEASE, "Download the latest release", "primary")),
+            h.div.class("flex flex-wrap gap-2 pt-2").children(
+              LinkButton(h, STORE, "Add to Chrome", "primary"),
+              LinkButton(h, RELEASE, "Download the zip", "secondary"),
+            ),
+            h.p.class("install-zip m-0 pt-2 text-sm leading-[1.6] text-muted-foreground").children(
+              "The zip from GitHub loads unpacked: unzip it, turn on ",
+              h.strong.children("Developer mode"),
+              " in ",
+              h.code.children("chrome://extensions"),
+              " and click ",
+              h.strong.children("Load unpacked"),
+              ". Chrome won't update it for you.",
+            ),
           ),
-          h.ol.class("install-steps m-0 grid list-none gap-4 p-0").children(
+          h.ol.class("install-steps m-0 grid content-start list-none gap-4 p-0").children(
             [
-              ["Download ", h.code.children("swapsies-<version>.zip"), " from the latest release and unzip it."],
-              ["Open ", h.code.children("chrome://extensions"), " and turn on ", h.strong.children("Developer mode"), "."],
-              ["Click ", h.strong.children("Load unpacked"), " and pick the unzipped folder, the one with ", h.code.children("manifest.json"), " in it."],
+              ["Open Swapsies on the Chrome Web Store."],
+              ["Click ", h.strong.children("Add to Chrome"), ", then ", h.strong.children("Add extension"), "."],
               ["Pin Swapsies to the toolbar, then open ", h.strong.children("Settings"), " from its menu to choose your zones and units."],
             ].map((step, i) => h.li.key(String(i)).children(h.span.children(step))),
           ),
