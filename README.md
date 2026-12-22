@@ -142,6 +142,8 @@ To cut a release:
 
 1. Bump `version` in `static/manifest.json` and `package.json`.
 2. Merge to `main`, then push a matching tag, such as `v1.0.2`.
-3. The workflow builds `swapsies-1.0.2.zip` and attaches it to a new GitHub Release with generated notes.
+3. The workflow builds `swapsies-1.0.2.zip` and `swapsies-1.0.2.crx` and attaches both to a new GitHub Release with generated notes.
 
-The workflow fails if the tag doesn't match the manifest version. A tag with a suffix, such as `v1.1.0-rc.1`, publishes a prerelease. Uploading the zip to the Chrome Web Store is still a manual step.
+The workflow fails if the tag doesn't match the manifest version. A tag with a suffix, such as `v1.1.0-rc.1`, publishes a prerelease. Uploading to the Chrome Web Store is still a manual step: upload the `.crx`, which Chrome signs with the key that the store's Verified CRX Uploads setting checks.
+
+The release job runs in the `production` environment and loads the signing key from 1Password at `op://Secrets/swapsies/CRX_PRIVATE_KEY_BASE64`. That field holds the PEM private key as one line of base64, made with `openssl base64 -A -in privatekey.pem`. The key never lives in the repository, and pull request builds never see it.
