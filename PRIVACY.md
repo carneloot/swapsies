@@ -6,7 +6,7 @@ Swapsies is a Chrome extension that shows times and measurements on web pages in
 
 ## What Swapsies reads
 
-To find values to convert, Swapsies reads the visible text of the web pages you open. That text goes from the page to the extension's own background worker inside your browser, which returns the converted values. When you open the toolbar menu, Swapsies reads the address of the current tab to show that site's on/off switch.
+To find values to convert, Swapsies reads the visible text of the web pages you open. That text goes from the page to the extension's own background worker inside your browser, which returns the converted values. When you open the toolbar menu, Swapsies reads the address of the current tab to show that site's on/off switch. Text you type into the menu's convert box goes to the same background worker and nowhere else.
 
 ## What Swapsies stores
 

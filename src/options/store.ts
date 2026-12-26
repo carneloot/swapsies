@@ -1,10 +1,10 @@
 // Storage and browser access for the settings page and toolbar menu, as Effect services,
 // so Commands and Subscriptions can be faked in tests.
 import { Context, Effect, Layer, Option, Queue, Schema, Stream } from "effect";
-import { COUNT_REQUEST, isCountReport, OPTED_OUT } from "../shared/messages";
+import { COUNT_REQUEST, isCountReport, OPTED_OUT, requestConversions } from "../shared/messages";
 import { DEFAULT_SETTINGS, STORAGE_KEY, withDefaults } from "../shared/settings";
 import { SettingsSchema } from "../shared/schema";
-import type { Settings } from "../shared/types";
+import type { Conversion, Settings } from "../shared/types";
 
 /** Fills missing fields, then validates. Stored data that still fails validation falls back to the defaults. */
 export const decodeStored = (raw: unknown): Settings => {
@@ -59,6 +59,8 @@ export class Browser extends Context.Service<
     /** Values converted on a tab: its count now, if its page script answers, then each change. A page that opts out answers `OPTED_OUT`. */
     readonly swapCounts: (tabId: number) => Stream.Stream<number | typeof OPTED_OUT>;
     readonly openSettings: Effect.Effect<void>;
+    /** What the background engine finds in one text, with the stored settings, as on a page. */
+    readonly convert: (text: string) => Effect.Effect<Conversion[], Error>;
   }
 >()("swapsies/Browser") {
   static readonly layer = Layer.succeed(this, {
@@ -85,5 +87,10 @@ export class Browser extends Context.Service<
         ),
       ),
     openSettings: Effect.promise(() => chrome.runtime.openOptionsPage()).pipe(Effect.andThen(Effect.sync(() => window.close()))),
+    convert: (text) =>
+      Effect.tryPromise({
+        try: () => requestConversions([text]),
+        catch: (cause) => (cause instanceof Error ? cause : new Error(String(cause))),
+      }).pipe(Effect.map(([found]) => found ?? [])),
   });
 }

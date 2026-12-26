@@ -17,6 +17,7 @@ There's no popup to type numbers into. You pick your zones and units once, and S
 - **Stays out of the way:** it skips inputs, editable text, `code` and `pre` blocks, and copy and find-in-page still see the page's own text.
 - **Three styles and six animations:** Flip swaps the value in place (the default), Brackets and Sticker keep the original next to the conversion. Animations go from None and Fade to Roll, Scramble (the default), Squish and Board flip, and all respect `prefers-reduced-motion`.
 - **Per-site switch:** turn it off for a site in one click from the toolbar. The badge counts the swaps on the current tab, and the icon goes grey where Swapsies is off.
+- **Quick convert:** type a value into the toolbar menu, like `30 miles` or `3pm EST`, and it converts as you type with your settings. Handy for values you hear in a video. It works on any tab, even where Swapsies is off.
 - **Pages can opt out:** a page with `<meta name="swapsies" content="off">` stays as written, whatever the toolbar switch says. The Swapsies site uses it so its live demo runs alone.
 - **Private:** no network requests, no accounts, no analytics. See [PRIVACY.md](PRIVACY.md).
 
@@ -80,7 +81,7 @@ Swapsies runs a content script on every page you open, so most of the design kee
 | `src/engine/` | Finds and converts times, zones and units in plain text. Runs only in the background worker |
 | `src/background/` | Service worker: answers conversion requests and sets each tab's badge count and icon |
 | `src/options/` | The settings page, with a live preview |
-| `src/popup/` | The toolbar menu with the per-site switch and the page's swap count |
+| `src/popup/` | The toolbar menu with the quick-convert box, the per-site switch and the page's swap count |
 | `src/shared/` | Settings shape, defaults, storage helpers, messages and the `Conversion` type |
 | `src/fluid/` | The fff components, copied in under their MIT license |
 | `static/` | Manifest, icons, and the product name and summary in `_locales/en/messages.json` |
