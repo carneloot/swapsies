@@ -23,13 +23,17 @@ The dashboard has no fields for these. It reads `name` (75 characters max) and `
 ```text
 Every number, your units. Tap to swap back.
 
-Swapsies finds times, distances, speeds, temperatures, weights and volumes on the pages you read and swaps them for your own time zone and units, right where they stand. "55 mph" becomes "89 km/h". "Saturday at 6:00 PM PT" becomes your local time. There's nothing to type and no popup to open.
+Swapsies finds times, distances, speeds, temperatures, weights and volumes on the pages you read and swaps them for your own time zone and units, right where they stand. "55 mph" becomes "89 km/h". "Saturday at 6:00 PM PT" becomes your local time. On pages, it happens on its own, with nothing to type.
 
 HOW IT WORKS
 • Each swapped value gets a dotted underline, so you always know what changed.
 • Tap a swap to see your other time zones, then the original text. Tap again to cycle back.
 • Copy and find-in-page still see the page's own text.
 • Text you type, editable fields and code blocks stay as written.
+
+QUICK CONVERT
+• Heard "30 miles" or "3pm EST" in a video? Type it into the box at the top of the toolbar menu and see it in your units and time zones as you type.
+• It works on any tab, even where Swapsies is off.
 
 SET IT ONCE
 • Pick up to five time zones. Swapsies starts with your computer's zone and clock style.
@@ -68,7 +72,7 @@ Needs Chrome 125 or later.
 | 2 | Times in your time zone |
 | 3 | Pick a style, and how it moves |
 | 4 | Set it once |
-| 5 | Off for any site, in one tap |
+| 5 | Convert what you hear |
 
 **YouTube video:** empty.
 
@@ -83,7 +87,7 @@ Needs Chrome 125 or later.
 **Single purpose** (1,000 characters max):
 
 ```text
-Swapsies shows times and measurements on web pages in the user's own time zone and units. It finds times with a time zone, distances, speeds, temperatures, weights and volumes in the visible text of a page and replaces them in place with the converted value. Tapping a converted value shows the original or other zones.
+Swapsies shows times and measurements on web pages in the user's own time zone and units. It finds times with a time zone, distances, speeds, temperatures, weights and volumes in the visible text of a page and replaces them in place with the converted value. Tapping a converted value shows the original or other zones. The toolbar menu also converts a time or measurement the user types into it.
 ```
 
 **storage justification:**
@@ -123,7 +127,7 @@ Tick all three certifications:
 **Test instructions** (for reviewers):
 
 ```text
-No account or login is needed. Open any page that mentions times with a time zone or imperial units, for example a US news article or weather page. Values such as "55 mph", "72°F" or "6:00 PM PT" are replaced in place with a dotted underline; click one to see the original. The toolbar menu turns Swapsies off for the current site, and the settings page (Settings in the menu) changes zones, units, style and animation.
+No account or login is needed. Open any page that mentions times with a time zone or imperial units, for example a US news article or weather page. Values such as "55 mph", "72°F" or "6:00 PM PT" are replaced in place with a dotted underline; click one to see the original. Typing a value such as "30 miles" into the box at the top of the toolbar menu shows it converted, on any tab. The toolbar menu turns Swapsies off for the current site, and the settings page (Settings in the menu) changes zones, units, style and animation.
 ```
 
 ## Rebuilding the images
@@ -149,4 +153,4 @@ node store/mockups/shot.mjs "file://$PWD/store/mockups/compose/tiles.html?t=smal
 node store/mockups/shot.mjs "file://$PWD/store/mockups/compose/tiles.html?t=marquee" store/images/promo-marquee-1400x560.png 1400 560
 ```
 
-The raw captures used the settings Amsterdam and Tokyo time zones, metric units, Flip style and Scramble animation. Page captures are `agent-browser --cdp 9333` screenshots of `http://coastline.example/store/mockups/road.html` (and `event.html`, `recipe.html`) at viewport `896 483 2.5`, which the composed shots show at 125%. The toolbar menu capture, `raw-popup.png`, opens `popup/popup.html` in a tab with `chrome.tabs.query` replaced to return the article's tab, at a 260 px wide viewport and scale 2.5.
+The raw captures used the settings Amsterdam and Tokyo time zones, metric units, Flip style and Scramble animation. Page captures are `agent-browser --cdp 9333` screenshots of `http://coastline.example/store/mockups/road.html` (and `event.html`, `recipe.html`) at viewport `896 483 2.5`, which the composed shots show at 125%. The toolbar menu capture, `raw-popup.png`, opens `popup/popup.html` in a tab with `chrome.tabs.query` replaced to return the article's tab, at a 260 px wide viewport and scale 2.5, with "30 miles" typed into the convert box. `shots.html` turns Swapsies off with its meta tag, so captions keep their own values.

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Swapsies runs on these pages while they render; captions must keep their own values. -->
+<meta name="swapsies" content="off">
 <title>Swapsies store screenshots</title>
 <style>
 @font-face { font-family: Inter; src: url(../../../static/fonts/InterVariable.woff2) format("woff2"); font-weight: 100 900; }
@@ -21,8 +23,8 @@ body { background: #2f6fe4; font-family: Inter, sans-serif; color: #fff; positio
 .ext img { width: 18px; height: 18px; }
 .badge { position: absolute; right: -6px; bottom: 1px; min-width: 18px; height: 13px; padding: 0 3px; border-radius: 3px; background: #c2410c; color: #fff; font: 600 9.5px/13px Inter, sans-serif; text-align: center; }
 .page { width: 1120px; height: 604px; display: block; }
-.popup { position: absolute; right: 22px; top: 44px; width: 325px; height: 195px; border-radius: 8px; overflow: hidden; background: #fafafa; box-shadow: 0 10px 30px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.08); }
-.popup img { width: 325px; height: 195px; display: block; }
+.popup { position: absolute; right: 22px; top: 44px; width: 325px; border-radius: 8px; overflow: hidden; background: #fafafa; box-shadow: 0 10px 30px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.08); }
+.popup img { width: 325px; height: auto; display: block; }
 .styles { position: absolute; left: 80px; right: 80px; top: 196px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .panel { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgb(10 30 80 / 0.3); color: #1f2328; }
 .panel h2 { margin: 0; padding: 16px 20px 0; font-size: 20px; font-weight: 600; letter-spacing: -0.2px; }
@@ -59,7 +61,7 @@ const shots = {
       </div><p>Swapsies follows your system's reduced-motion setting.</p></div>`],
   4: ["Set it once", "Pick up to five time zones and the unit for each kind of number. Swapsies does the rest on every site.",
       win("Swapsies settings", "raw-options.png", "")],
-  5: ["Off for any site, in one tap", "The toolbar menu turns Swapsies off for the site you're on. The badge counts the swaps on the page.",
+  5: ["Convert what you hear", "Type a value from a video, like 30 miles, into the toolbar menu. It also turns a site off.",
       win("coastline.example/big-sur-in-winter", "raw-road.png", "10", `<div class="popup"><img src="raw-popup.png" alt=""></div>`, true)],
 };
 const [h, p, html] = shots[n];

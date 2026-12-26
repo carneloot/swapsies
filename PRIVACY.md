@@ -1,6 +1,6 @@
 # Swapsies privacy policy
 
-Last updated: December 18, 2026
+Last updated: December 26, 2026
 
 Swapsies is a Chrome extension that shows times and measurements on web pages in your own time zone and units. This policy explains what data it handles and where that data goes.
 
