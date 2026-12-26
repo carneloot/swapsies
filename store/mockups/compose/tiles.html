@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Inter; src: url(../../../static/fonts/InterVariable.woff2) format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; }
+body { background: #2f6fe4; font-family: Inter, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; position: relative; }
+body::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 140% at 100% 100%, #1f55c4 0%, transparent 60%); }
+.wrap { position: absolute; inset: 0; display: flex; align-items: center; }
+.brand { display: flex; align-items: center; }
+.brand svg { flex: none; filter: drop-shadow(0 10px 24px rgb(10 30 80 / 0.35)); }
+.name { font-weight: 700; letter-spacing: -0.03em; }
+.swaps { display: flex; flex-direction: column; }
+.swap { display: flex; align-items: center; background: #fff; color: #1f2328; border-radius: 999px; box-shadow: 0 12px 30px rgb(10 30 80 / 0.28); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.swap s { color: #8a929c; text-decoration: none; }
+.swap .arrow { color: #e0662b; font-weight: 700; }
+.swap b { font-weight: 600; border-bottom: 2px dotted #e0662b; }
+/* Small: 440x280 */
+body.small { width: 440px; height: 280px; }
+.small .wrap { flex-direction: column; justify-content: center; gap: 18px; }
+.small .brand { gap: 14px; }
+.small .brand svg { width: 76px; height: 76px; }
+.small .name { font-size: 46px; }
+.small .swaps { flex-direction: row; gap: 10px; }
+.small .swap { font-size: 16px; padding: 7px 14px; gap: 7px; }
+/* Marquee: 1400x560 */
+body.marquee { width: 1400px; height: 560px; }
+.marquee .wrap { justify-content: center; gap: 96px; }
+.marquee .brand { gap: 34px; }
+.marquee .brand svg { width: 190px; height: 190px; }
+.marquee .name { font-size: 112px; }
+.marquee .swaps { gap: 22px; align-items: flex-start; }
+.marquee .swap { font-size: 32px; padding: 16px 30px; gap: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 128 128"><rect x="2" y="2" width="124" height="124" rx="28" fill="#2f6fe4" stroke="#fff" stroke-opacity=".9" stroke-width="3"/><path d="M83.03 34.13 A21 21 0 1 0 64 64" fill="none" stroke="#fff" stroke-width="19"/><path d="M64 64 A21 21 0 1 1 44.97 93.87" fill="none" stroke="#e0662b" stroke-width="19"/><polygon points="91.46,52.21 65.52,38.81 97.88,23.73" fill="#fff" stroke="#fff" stroke-width="4.2" stroke-linejoin="round"/><polygon points="36.54,75.79 62.48,89.19 30.12,104.27" fill="#e0662b" stroke="#e0662b" stroke-width="4.2" stroke-linejoin="round"/></svg>
+    <span class="name">Swapsies</span>
+  </div>
+  <div class="swaps" id="swaps"></div>
+</div>
+<script>
+const kind = new URLSearchParams(location.search).get("t") || "small";
+document.body.className = kind;
+const rows = kind === "small"
+  ? [["55 mph", "89 km/h"], ["72°F", "22 °C"]]
+  : [["55 mph", "89 km/h"], ["9:00 AM PT", "18:00 CET"], ["72°F", "22 °C"]];
+document.getElementById("swaps").innerHTML = rows.map(([a, b]) => `<span class="swap"><s>${a}</s><span class="arrow">→</span><b>${b}</b></span>`).join("");
+</script>
+</body>
+</html>

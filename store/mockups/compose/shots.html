@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Swapsies runs on these pages while they render; captions must keep their own values. -->
+<meta name="swapsies" content="off">
+<title>Swapsies store screenshots</title>
+<style>
+@font-face { font-family: Inter; src: url(../../../static/fonts/InterVariable.woff2) format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+body { background: #2f6fe4; font-family: Inter, sans-serif; color: #fff; position: relative; -webkit-font-smoothing: antialiased; }
+.cap { position: absolute; left: 80px; top: 44px; right: 80px; }
+.cap h1 { margin: 0; font-weight: 650; font-size: 44px; line-height: 1.1; letter-spacing: -0.8px; }
+.cap p { margin: 12px 0 0; font-size: 20px; line-height: 1.4; color: rgb(255 255 255 / 0.86); max-width: 980px; }
+.win { position: absolute; left: 80px; top: 196px; width: 1120px; height: 644px; background: #fff; border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: 0 24px 60px rgb(10 30 80 / 0.35), 0 0 0 1px rgb(10 30 80 / 0.12); }
+.bar { height: 40px; background: #eef1f5; border-bottom: 1px solid #dde2e9; display: flex; align-items: center; gap: 14px; padding: 0 14px; color: #3c4043; font-size: 13px; }
+.dots { display: flex; gap: 7px; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; background: #c8ced8; display: block; }
+.url { flex: 1; height: 26px; border-radius: 13px; background: #fff; display: flex; align-items: center; padding: 0 14px; color: #5f6368; }
+.ext { position: relative; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; }
+.ext.open { background: #dfe4ec; }
+.ext img { width: 18px; height: 18px; }
+.badge { position: absolute; right: -6px; bottom: 1px; min-width: 18px; height: 13px; padding: 0 3px; border-radius: 3px; background: #c2410c; color: #fff; font: 600 9.5px/13px Inter, sans-serif; text-align: center; }
+.page { width: 1120px; height: 604px; display: block; }
+.popup { position: absolute; right: 22px; top: 44px; width: 325px; border-radius: 8px; overflow: hidden; background: #fafafa; box-shadow: 0 10px 30px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.08); }
+.popup img { width: 325px; height: auto; display: block; }
+.styles { position: absolute; left: 80px; right: 80px; top: 196px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.panel { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgb(10 30 80 / 0.3); color: #1f2328; }
+.panel h2 { margin: 0; padding: 16px 20px 0; font-size: 20px; font-weight: 600; letter-spacing: -0.2px; }
+.panel h2 span { font-size: 14px; font-weight: 500; color: #6b7280; margin-left: 8px; }
+.crop { margin: 6px 0 18px 6px; width: 360px; height: 200px; background-repeat: no-repeat; background-size: 1120px 604px; }
+.anims { position: absolute; left: 80px; right: 80px; top: 548px; background: #fff; border-radius: 12px; padding: 20px 24px; color: #1f2328; box-shadow: 0 24px 60px rgb(10 30 80 / 0.3); }
+.anims h2 { margin: 0 0 14px; font-size: 20px; font-weight: 600; }
+.anims .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.anims .pill { font-size: 16px; padding: 8px 16px; border-radius: 999px; background: #f1f3f6; color: #374151; }
+.anims .pill.on { background: #fde7dc; color: #9a3412; box-shadow: inset 0 0 0 1px #f3b89c; font-weight: 600; }
+.anims p { margin: 14px 0 0; color: #6b7280; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="cap"><h1 id="h"></h1><p id="p"></p></div>
+<div id="stage"></div>
+<script>
+const n = Number(new URLSearchParams(location.search).get("n") || 1);
+const icon = (badge, open) => `<span class="ext${open ? " open" : ""}"><img src="../../../static/icons/32.png" alt="">${badge ? `<span class="badge">${badge}</span>` : ""}</span>`;
+const win = (url, img, badge, extra = "", open = false) => `<div class="win"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">${url}</span>${icon(badge, open)}</div><img class="page" src="${img}" alt="">${extra}</div>`;
+const shots = {
+  1: ["Every number, in your units", "Miles, mph and °F turn into km, km/h and °C right where they stand. A dotted underline marks each swap.",
+      win("coastline.example/big-sur-in-winter", "raw-road.png", "10")],
+  2: ["Times in your time zone", "Event times switch to your zone on their own. Tap one to see your other zones, then the original.",
+      win("northwind.example/launch-week", "raw-event-tap.png", "5")],
+  3: ["Pick a style, and how it moves", "Flip swaps the value in place. Brackets and Sticker keep the original next to it.", `
+      <div class="styles">
+        <div class="panel"><h2>Flip<span>default</span></h2><div class="crop" style="background-image:url(raw-recipe-flip.png);background-position:-214px -136px"></div></div>
+        <div class="panel"><h2>Brackets</h2><div class="crop" style="background-image:url(raw-recipe-brackets.png);background-position:-214px -136px"></div></div>
+        <div class="panel"><h2>Sticker</h2><div class="crop" style="background-image:url(raw-recipe-sticker.png);background-position:-214px -136px"></div></div>
+      </div>
+      <div class="anims"><h2>Six animations, calm to goofy</h2><div class="row">
+        <span class="pill">None</span><span class="pill">Fade</span><span class="pill">Roll</span><span class="pill on">Scramble</span><span class="pill">Squish</span><span class="pill">Board flip</span>
+      </div><p>Swapsies follows your system's reduced-motion setting.</p></div>`],
+  4: ["Set it once", "Pick up to five time zones and the unit for each kind of number. Swapsies does the rest on every site.",
+      win("Swapsies settings", "raw-options.png", "")],
+  5: ["Convert what you hear", "Type a value from a video, like 30 miles, into the toolbar menu. It also turns a site off.",
+      win("coastline.example/big-sur-in-winter", "raw-road.png", "10", `<div class="popup"><img src="raw-popup.png" alt=""></div>`, true)],
+};
+const [h, p, html] = shots[n];
+document.getElementById("h").textContent = h;
+document.getElementById("p").textContent = p;
+document.getElementById("stage").innerHTML = html;
+</script>
+</body>
+</html>

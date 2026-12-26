@@ -1,0 +1,21 @@
+// Usage: node shot.mjs <url> <out.png> <width> <height> [scale] [transparent]
+const [url, out, w, h, scale = "1", transparent = ""] = process.argv.slice(2);
+const fs = await import("node:fs");
+const list = await (await fetch("http://127.0.0.1:9333/json/new?about:blank", { method: "PUT" })).json();
+const ws = new WebSocket(list.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+let id = 0; const pending = new Map();
+ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } });
+const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+await send("Page.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: +w, height: +h, deviceScaleFactor: +scale, mobile: false });
+if (transparent) await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
+await send("Page.navigate", { url });
+await new Promise((r) => setTimeout(r, 1500));
+await send("Runtime.evaluate", { expression: "document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))))", awaitPromise: true });
+await new Promise((r) => setTimeout(r, 300));
+const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: +w, height: +h, scale: 1 }, captureBeyondViewport: false });
+fs.writeFileSync(out, Buffer.from(shot.result.data, "base64"));
+await fetch(`http://127.0.0.1:9333/json/close/${list.id}`);
+ws.close();
+console.log("wrote", out);
