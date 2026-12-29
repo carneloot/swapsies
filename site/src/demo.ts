@@ -37,6 +37,7 @@ export function demoSettings(zone: string, use12Hour: boolean, system: UnitSyste
         : { distance: "mi", speed: "mph", temperature: "°F", weight: "lb", volume: "gal" },
     style,
     animation,
+    videoText: false,
     skipSites: [],
   };
 }
