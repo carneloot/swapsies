@@ -1,7 +1,7 @@
 // Background service worker: runs the engine for the page script.
 import { Effect, Layer, ManagedRuntime } from "effect";
 import { Engine, EngineSettings } from "../engine";
-import { badgeText, isConvertRequest, isCountReport, type ConvertResponse } from "../shared/messages";
+import { badgeText, isConvertRequest, isCountReport, isOcrRequest, type ConvertResponse, type OcrResponse, type OcrRun } from "../shared/messages";
 import { loadSettings } from "../shared/settings";
 
 // Reads storage on every batch (about 1 ms) rather than caching it: a cache updated by
@@ -18,6 +18,19 @@ const icons = (prefix: string) => ({ 16: `/icons/${prefix}16.png`, 32: `/icons/$
 const ON_ICONS = icons("");
 const OFF_ICONS = icons("off-");
 
+const OFFSCREEN = "ocr/offscreen.html";
+let opening: Promise<void> | null = null;
+
+/** Opens the offscreen OCR page unless it is open. It closes itself when idle. */
+async function openOcr(): Promise<void> {
+  const open = await chrome.runtime.getContexts({ contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT] });
+  if (open.length) return;
+  opening ??= chrome.offscreen
+    .createDocument({ url: OFFSCREEN, reasons: [chrome.offscreen.Reason.WORKERS], justification: "Reads the text in a paused video frame on the device" })
+    .finally(() => (opening = null));
+  await opening;
+}
+
 // Listeners must be registered synchronously at startup so Chrome can wake the worker for them.
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (isCountReport(message)) {
@@ -28,6 +41,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       chrome.action.setIcon({ tabId, path: message.off ? OFF_ICONS : ON_ICONS }).catch(() => {});
     }
     return false;
+  }
+  if (isOcrRequest(message)) {
+    openOcr()
+      .then(() => chrome.runtime.sendMessage({ type: "swapsies/ocr-run", image: message.image } satisfies OcrRun))
+      .then(
+        (response: OcrResponse) => sendResponse(response),
+        (error) => sendResponse({ ok: false, error: String(error) } satisfies OcrResponse),
+      );
+    return true;
   }
   if (!isConvertRequest(message)) return false;
   runtime.runPromise(Effect.flatMap(Engine, (engine) => engine.convert(message.texts))).then(

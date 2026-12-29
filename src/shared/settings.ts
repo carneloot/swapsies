@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   style: "flip",
   animation: "scramble",
+  videoText: false,
   skipSites: ["docs.google.com", "github.com"],
 };
 

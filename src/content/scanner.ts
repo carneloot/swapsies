@@ -9,7 +9,7 @@ export type Find = (texts: readonly string[]) => Promise<Conversion[][]>;
 const SKIP = [
   "script", "style", "noscript", "template", "textarea", "input", "select", "option",
   "code", "pre", "kbd", "samp", "svg", "math", "iframe", "canvas",
-  "[contenteditable]:not([contenteditable='false'])", `.${OWN}`,
+  "[contenteditable]:not([contenteditable='false'])", `.${OWN}`, `.${OWN}-vt`,
 ].join(",");
 
 /** Cheap check before the engine sees a text node: every time and measurement has a digit. */

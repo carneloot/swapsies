@@ -30,6 +30,8 @@ export interface Settings {
   units: UnitTargets;
   style: Style;
   animation: Animation;
+  /** Read the text in a paused YouTube video and show its conversions over the frame. Off by default: it loads a 9 MB recognizer. */
+  videoText: boolean;
   /** Hostnames where the extension does nothing. A hostname also matches its subdomains. */
   skipSites: readonly string[];
 }

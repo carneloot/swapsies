@@ -8,7 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 
 // The page script runs on every page, so it must not bundle the Effect runtime or the fff components and their libraries.
-const CONTENT_FORBIDDEN = /node_modules\/(effect|motion|motion-dom|motion-utils|clsx|tailwind-merge)\/|src\/fluid\//;
+const CONTENT_FORBIDDEN = /node_modules\/(effect|motion|motion-dom|motion-utils|clsx|tailwind-merge|onnxruntime-web)\/|src\/fluid\//;
 
 function contentScriptGuard(): Plugin {
   return {
@@ -58,7 +58,7 @@ export default defineConfig({
     client: {
       build: {
         rolldownOptions: {
-          input: { options: "src/options/options.html", popup: "src/popup/popup.html" },
+          input: { options: "src/options/options.html", popup: "src/popup/popup.html", ocr: "src/ocr/offscreen.html" },
           output: {
             entryFileNames: "[name]/[name].js",
             chunkFileNames: "shared/[name].js",

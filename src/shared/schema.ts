@@ -16,6 +16,7 @@ export const SettingsSchema = Schema.Struct({
   }),
   style: Schema.Literals(["flip", "brackets", "sticker"]),
   animation: Schema.Literals(["none", "fade", "roll", "scramble", "squish", "board"]),
+  videoText: Schema.Boolean,
   skipSites: Schema.Array(Schema.String),
 });
 

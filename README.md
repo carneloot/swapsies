@@ -16,6 +16,7 @@ There's no popup to type numbers into. You pick your zones and units once, and S
 - **Tap to cycle:** each swapped time steps through up to five of your zones, then the original. Units flip back to the original.
 - **Stays out of the way:** it skips inputs, editable text, `code` and `pre` blocks, and copy and find-in-page still see the page's own text.
 - **Three styles and six animations:** Flip swaps the value in place (the default), Brackets and Sticker keep the original next to the conversion. Animations go from None and Fade to Roll, Scramble (the default), Squish and Board flip, and all respect `prefers-reduced-motion`.
+- **Video text on YouTube:** off until you turn it on in settings. Then pause a video and Swapsies reads the numbers in the picture, such as a speedometer or a recipe overlay, and shows each one converted under it. PaddleOCR runs on your computer in an offscreen extension page, only on pause, and loads on the first one.
 - **Per-site switch:** turn it off for a site in one click from the toolbar. The badge counts the swaps on the current tab, and the icon goes grey where Swapsies is off.
 - **Quick convert:** type a value into the toolbar menu, like `30 miles` or `3pm EST`, and it converts as you type with your settings. Handy for values you hear in a video. It works on any tab, even where Swapsies is off.
 - **Pages can opt out:** a page with `<meta name="swapsies" content="off">` stays as written, whatever the toolbar switch says. The Swapsies site uses it so its live demo runs alone.
@@ -59,7 +60,7 @@ Swapsies runs a content script on every page you open, so most of the design kee
 ```text
  each tab                                       background service worker
 ┌─────────────────────────┐      texts        ┌─────────────────────────┐
-│ page script, 13 KB      │ ────────────────▶ │ Engine (Effect service) │
+│ page script, 17 KB      │ ────────────────▶ │ Engine (Effect service) │
 │ plain TypeScript        │                   │ times, zones and units  │
 │ scan → batch → render   │ ◀──────────────── │ settings read per batch │
 └─────────────────────────┘    conversions    └─────────────────────────┘
@@ -68,7 +69,7 @@ Swapsies runs a content script on every page you open, so most of the design kee
                     (worker sets the tab's badge and icon)
 ```
 
-**The page script is plain TypeScript with no dependencies.** It's 13 KB (5 KB gzipped). It walks text nodes in idle time and skips any node without a digit. It converts an element only once it comes within 300 px of the viewport, so nothing shifts while you read. A `MutationObserver` picks up content added later, and every swap can be undone, which is how turning a site off restores the page. The build fails if the page script ever bundles Effect, the UI components or their libraries ([`vite.config.ts`](vite.config.ts)).
+**The page script is plain TypeScript with no dependencies.** It's 17 KB (7 KB gzipped). It walks text nodes in idle time and skips any node without a digit. It converts an element only once it comes within 300 px of the viewport, so nothing shifts while you read. A `MutationObserver` picks up content added later, and every swap can be undone, which is how turning a site off restores the page. The build fails if the page script ever bundles Effect, ONNX Runtime, the UI components or their libraries ([`vite.config.ts`](vite.config.ts)).
 
 **The engine runs in the worker as an [Effect](https://effect.website) service.** `findConversions` in [`src/engine`](src/engine/index.ts) is plain and synchronous, so matching each text has no Effect overhead. The `Engine` service wraps it and gets its settings and clock from Effect layers. The worker reads settings on every batch, about 1 ms, so a settings change applies on the next scan without a cache to invalidate. Tests use the same `Engine` with fixed settings.
 
@@ -78,6 +79,7 @@ Swapsies runs a content script on every page you open, so most of the design kee
 |---|---|
 | `src/content/` | Page scanning, rendering and the six animations. No Effect, since it runs on every page |
 | `src/content/test-page/` | A standalone page that runs the real page script and engine without installing the extension |
+| `src/ocr/` | The offscreen page that reads paused video frames with PaddleOCR models from `static/ocr/` |
 | `src/engine/` | Finds and converts times, zones and units in plain text. Runs only in the background worker |
 | `src/background/` | Service worker: answers conversion requests and sets each tab's badge count and icon |
 | `src/options/` | The settings page, with a live preview |

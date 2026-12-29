@@ -31,6 +31,12 @@ HOW IT WORKS
 • Copy and find-in-page still see the page's own text.
 • Text you type, editable fields and code blocks stay as written.
 
+VIDEO TEXT ON YOUTUBE
+• Turn on "Read numbers in paused YouTube videos" in Settings. It's off until you do.
+• Pause a YouTube video and Swapsies reads the numbers in the picture, like a speedometer, a recipe overlay or a weather map. Each value it finds gets an outline and its conversion just under it.
+• Press play and they disappear. Nothing runs while the video plays.
+• The text recognition runs on your computer with a model that ships inside the extension. Video frames never leave your browser.
+
 QUICK CONVERT
 • Heard "30 miles" or "3pm EST" in a video? Type it into the box at the top of the toolbar menu and see it in your units and time zones as you type.
 • It works on any tab, even where Swapsies is off.
@@ -49,10 +55,11 @@ MAKE IT YOURS
 LIGHT ON YOUR BROWSER
 • Swapsies only looks at what's on screen, and only when the browser is idle.
 • The script on each page is small. The conversion runs in the extension's background worker.
+• Video text is read only when you pause, and the recognition model loads only the first time you do.
 • The toolbar badge counts the swaps on the current page. The icon turns grey on sites where Swapsies is off.
 
 PRIVATE BY DESIGN
-Swapsies works entirely inside your browser. It makes no network requests, has no accounts, no analytics and no ads, and never sends page text anywhere. Your settings sync through your own Chrome profile.
+Swapsies works entirely inside your browser. It makes no network requests, has no accounts, no analytics and no ads, and never sends page text or video frames anywhere. Your settings sync through your own Chrome profile.
 
 Needs Chrome 125 or later.
 ```
@@ -87,13 +94,13 @@ Needs Chrome 125 or later.
 **Single purpose** (1,000 characters max):
 
 ```text
-Swapsies shows times and measurements on web pages in the user's own time zone and units. It finds times with a time zone, distances, speeds, temperatures, weights and volumes in the visible text of a page and replaces them in place with the converted value. Tapping a converted value shows the original or other zones. The toolbar menu also converts a time or measurement the user types into it.
+Swapsies shows times and measurements on web pages in the user's own time zone and units. It finds times with a time zone, distances, speeds, temperatures, weights and volumes in the visible text of a page and replaces them in place with the converted value. Tapping a converted value shows the original or other zones. When the user turns on video text in settings and then pauses a YouTube video, it reads the times and measurements shown in the paused frame on the device and shows them converted over the video. The toolbar menu also converts a time or measurement the user types into it.
 ```
 
 **storage justification:**
 
 ```text
-Saves the user's settings: chosen time zones, 12- or 24-hour clock, preferred unit for each kind of measurement, display style, animation, and the list of sites where Swapsies is turned off. Settings are kept in chrome.storage.sync so they follow the user's Chrome profile. Nothing else is stored.
+Saves the user's settings: chosen time zones, 12- or 24-hour clock, preferred unit for each kind of measurement, display style, animation, whether video text is on, and the list of sites where Swapsies is turned off. Settings are kept in chrome.storage.sync so they follow the user's Chrome profile. Nothing else is stored.
 ```
 
 **activeTab justification:**
@@ -102,15 +109,21 @@ Saves the user's settings: chosen time zones, 12- or 24-hour clock, preferred un
 When the user opens the toolbar menu, Swapsies reads the current tab's address to show the site's on/off switch for that site and to ask the page for its count of converted values. It reads nothing until the user clicks the toolbar button, and it keeps nothing beyond a hostname the user chooses to turn off.
 ```
 
+**offscreen justification:**
+
+```text
+When the user has turned on video text in settings and pauses a YouTube video, Swapsies reads the numbers shown in the paused frame with a text recognition model that ships inside the extension. The model runs with WebAssembly in an offscreen document, so it stays out of the web page and out of the background service worker. The document opens on the first pause, handles one frame at a time, and closes itself after five minutes without use. Frames and the text read from them never leave the browser.
+```
+
 **Host permission justification** (the content script runs on `http://*/*` and `https://*/*`):
 
 ```text
 Swapsies's single purpose is converting times and measurements wherever the user reads them, so its content script must run on every http and https page. The script reads the visible text of the page, sends that text to the extension's own background service worker for conversion, and replaces matched values in place. Page text never leaves the browser: the extension makes no network requests. Users can turn Swapsies off for any site from the toolbar menu.
 ```
 
-**Remote code:** No, I am not using remote code. All scripts are bundled in the package.
+**Remote code:** No, I am not using remote code. All scripts are bundled in the package, including the ONNX Runtime WebAssembly file and the PaddleOCR models used to read paused video frames. The manifest's `'wasm-unsafe-eval'` lets the extension's own pages compile that bundled WebAssembly; it does not allow scripts from anywhere else.
 
-**Data usage:** tick **Website content** only. Swapsies reads page text to find values to convert, and the store's User Data FAQ asks for that to be disclosed even when it never leaves the device. Leave every other category unticked.
+**Data usage:** tick **Website content** only. Swapsies reads page text, and the paused frame of a YouTube video, to find values to convert, and the store's User Data FAQ asks for that to be disclosed even when it never leaves the device. Leave every other category unticked.
 
 Tick all three certifications:
 
@@ -127,7 +140,7 @@ Tick all three certifications:
 **Test instructions** (for reviewers):
 
 ```text
-No account or login is needed. Open any page that mentions times with a time zone or imperial units, for example a US news article or weather page. Values such as "55 mph", "72°F" or "6:00 PM PT" are replaced in place with a dotted underline; click one to see the original. Typing a value such as "30 miles" into the box at the top of the toolbar menu shows it converted, on any tab. The toolbar menu turns Swapsies off for the current site, and the settings page (Settings in the menu) changes zones, units, style and animation.
+No account or login is needed. Open any page that mentions times with a time zone or imperial units, for example a US news article or weather page. Values such as "55 mph", "72°F" or "6:00 PM PT" are replaced in place with a dotted underline; click one to see the original. To check video text, open Settings, turn on "Read numbers in paused YouTube videos", then on YouTube open a video that shows a number with a unit on screen, such as a car's speedometer or a recipe overlay, and pause it: after about a second the value is outlined with its conversion underneath, and pressing play removes it. The first pause takes a little longer while the recognition model loads. Typing a value such as "30 miles" into the box at the top of the toolbar menu shows it converted, on any tab. The toolbar menu turns Swapsies off for the current site, and the settings page (Settings in the menu) changes zones, units, style, animation and video text.
 ```
 
 ## Rebuilding the images

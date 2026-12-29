@@ -82,6 +82,7 @@ const OptionsMessage = UiSchema.TaggedEnum({
   SelectedZone: { zone: Schema.String },
   ClickedAddZone: {},
   ToggledTwelveHour: { checked: Schema.Boolean },
+  ToggledVideoText: { checked: Schema.Boolean },
   PickedUnit: { kind: Schema.Literals(["distance", "speed", "temperature", "weight", "volume"]), value: Schema.String },
   PickedStyle: { value: Schema.String },
   PickedAnimation: { value: Schema.String },
@@ -251,6 +252,8 @@ const Options = Html.component({
       }
       case "ToggledTwelveHour":
         return change({ use12Hour: message.checked }, "time");
+      case "ToggledVideoText":
+        return change({ videoText: message.checked }, "none");
       case "PickedUnit": {
         const units = { ...m.settings.units, [message.kind]: message.value };
         return isUnits(units) ? change({ units }, message.kind) : m;
@@ -399,6 +402,16 @@ const Options = Html.component({
             segmented("l-anim", s.animation, ANIMATIONS, (value) => OptionsMessage.PickedAnimation({ value })),
           ),
           h.p.class(hint).children(MOTION_HINTS[s.animation]),
+        ),
+      ),
+
+      h.section.class(section).attr("aria-labelledby", "h-video").children(
+        h.h2.class(heading).attr("id", "h-video").children("Videos"),
+        h.div.class("-mx-3 w-fit").children(
+          Checkbox(h, { id: "video-text", label: "Read numbers in paused YouTube videos", size: "compact", checked: s.videoText, onToggle: (checked) => OptionsMessage.ToggledVideoText({ checked }) }),
+        ),
+        h.p.class(hint).children(
+          "Pause a video and Swapsies reads the numbers in the picture, like a speedometer or a recipe overlay, and shows each one converted. The text recognition runs on your computer and takes about a second per pause. Nothing runs while the video plays.",
         ),
       ),
 
