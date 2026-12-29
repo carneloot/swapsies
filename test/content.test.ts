@@ -36,6 +36,7 @@ let report: Mock<(count: number) => void>;
 /** Holds worker replies until released, to test changes that land while a batch is in flight. */
 let hold: Promise<void> | null = null;
 let scanner: () => Scanner | null;
+let readFrame: Mock<(image: string) => Promise<[]>>;
 
 async function start(html: string, initial = settings()) {
   document.body.innerHTML = html;
@@ -44,6 +45,7 @@ async function start(html: string, initial = settings()) {
     return texts.map(fakeFind);
   });
   report = vi.fn();
+  readFrame = vi.fn(async () => []);
   ({ scanner } = await runSwapsies({
     root: document.body,
     hostname: "news.example.com",
@@ -53,6 +55,7 @@ async function start(html: string, initial = settings()) {
       return () => {};
     },
     find,
+    readFrame,
     isSiteSkipped,
     report,
   }));
@@ -200,6 +203,39 @@ describe("content script", () => {
     await start("<p>No numbers here.</p>");
     await new Promise((r) => setTimeout(r, REPORT_MS + 50));
     expect(report).not.toHaveBeenCalled();
+  });
+});
+
+describe("video text", () => {
+  /** Pauses a YouTube player's video that has a frame to read, and waits past the pause delay. */
+  async function pause() {
+    const video = document.querySelector("video")!;
+    for (const [key, value] of Object.entries({ readyState: 4, videoWidth: 640, videoHeight: 360, paused: true })) {
+      Object.defineProperty(video, key, { value, configurable: true });
+    }
+    video.dispatchEvent(new Event("pause"));
+    await new Promise((r) => setTimeout(r, 500));
+  }
+
+  beforeEach(() => {
+    // jsdom has no canvas; a frame copy only needs to succeed.
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage() {} } as never);
+    vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/jpeg;base64,");
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("reads no frame until the setting is on, and stops when it turns off", async () => {
+    await start(`<div id="movie_player"><video></video></div>`);
+    await pause();
+    expect(readFrame).not.toHaveBeenCalled();
+
+    push(settings({ videoText: true }));
+    await pause();
+    expect(readFrame).toHaveBeenCalledTimes(1);
+
+    push(settings({ videoText: false }));
+    await pause();
+    expect(readFrame).toHaveBeenCalledTimes(1);
   });
 });
 

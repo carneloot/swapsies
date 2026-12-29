@@ -1,4 +1,4 @@
-import { COUNT_REQUEST, OPTED_OUT, reportCount, requestConversions } from "../shared/messages";
+import { COUNT_REQUEST, OPTED_OUT, reportCount, requestConversions, requestOcr } from "../shared/messages";
 import { isSiteSkipped, loadSettings, watchSettings } from "../shared/settings";
 import { pageOptsOut, runSwapsies } from "./run";
 
@@ -11,6 +11,7 @@ const started = pageOptsOut(document)
       loadSettings,
       watchSettings,
       find: requestConversions,
+      readFrame: requestOcr,
       isSiteSkipped,
       report: reportCount,
     });

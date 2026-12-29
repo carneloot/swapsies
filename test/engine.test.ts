@@ -10,6 +10,7 @@ const settings: Settings = {
   units: { distance: "km", speed: "km/h", temperature: "°C", weight: "kg", volume: "L" },
   style: "flip",
   animation: "none",
+  videoText: false,
   skipSites: [],
 };
 const SUMMER = new Date("2026-07-01T12:00:00Z"); // a Wednesday

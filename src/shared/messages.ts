@@ -55,3 +55,37 @@ export async function requestConversions(texts: readonly string[]): Promise<Conv
   if (!response.ok) throw new Error(response.error);
   return response.results;
 }
+
+/** A line of text read from a video frame, with its box in the frame's pixels: x, y, width, height. */
+export interface FrameLine {
+  text: string;
+  box: [number, number, number, number];
+  /** Left and right edge of each character of `text`, in the frame's pixels. */
+  spans: [number, number][];
+}
+
+/**
+ * Sent by the page script with a paused video frame as a JPEG data URL. The background worker
+ * passes it to the offscreen OCR page as `OcrRun`, which answers with an `OcrResponse`.
+ */
+export interface OcrRequest {
+  type: "swapsies/ocr";
+  image: string;
+}
+export interface OcrRun {
+  type: "swapsies/ocr-run";
+  image: string;
+}
+export type OcrResponse = { ok: true; lines: FrameLine[] } | { ok: false; error: string };
+
+export const isOcrRequest = (message: unknown): message is OcrRequest =>
+  typeof message === "object" && message !== null && (message as OcrRequest).type === "swapsies/ocr";
+export const isOcrRun = (message: unknown): message is OcrRun =>
+  typeof message === "object" && message !== null && (message as OcrRun).type === "swapsies/ocr-run";
+
+/** Reads the text in a video frame on the device. */
+export async function requestOcr(image: string): Promise<FrameLine[]> {
+  const response: OcrResponse = await chrome.runtime.sendMessage({ type: "swapsies/ocr", image } satisfies OcrRequest);
+  if (!response.ok) throw new Error(response.error);
+  return response.lines;
+}

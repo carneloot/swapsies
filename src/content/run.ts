@@ -1,5 +1,6 @@
 import type { Settings } from "../shared/types";
 import { Scanner, type Find } from "./scanner";
+import { watchVideoFrames, type ReadFrame } from "./video";
 
 export interface Deps {
   root: HTMLElement;
@@ -7,6 +8,8 @@ export interface Deps {
   loadSettings: () => Promise<Settings>;
   watchSettings: (callback: (settings: Settings) => void) => () => void;
   find: Find;
+  /** Reads text in paused YouTube frames when the videoText setting is on. Without it, videos are left alone. */
+  readFrame?: ReadFrame;
   isSiteSkipped: (hostname: string, skipSites: readonly string[]) => boolean;
   /** Tells the background worker how many values are converted and whether the site is off, for the toolbar badge and icon. */
   report: (count: number, off: boolean) => void;
@@ -30,6 +33,7 @@ const renderKey = (s: Settings) => JSON.stringify([s.timeZones, s.use12Hour, s.u
  */
 export async function runSwapsies(deps: Deps): Promise<{ scanner: () => Scanner | null; resend: () => void }> {
   let scanner: Scanner | null = null;
+  let stopVideo: (() => void) | null = null;
   let current: Settings | null = null;
   let off = false;
   // Chrome starts each page with no badge and the colour icon, so a page that is on with nothing converted never sends a message.
@@ -52,8 +56,14 @@ export async function runSwapsies(deps: Deps): Promise<{ scanner: () => Scanner 
     if (off) {
       scanner?.stop();
       scanner = null;
+      stopVideo?.();
+      stopVideo = null;
       return countChanged();
     }
+    if (!next.videoText || !deps.readFrame) {
+      stopVideo?.();
+      stopVideo = null;
+    } else stopVideo ??= watchVideoFrames(deps.root.ownerDocument, deps.find, deps.readFrame);
     if (scanner && prev && renderKey(prev) === renderKey(next)) return scanner.setAnimation(next.animation);
     scanner?.stop();
     scanner = new Scanner(deps.root, next, deps.find, countChanged);
